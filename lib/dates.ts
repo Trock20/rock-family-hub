@@ -101,6 +101,12 @@ export function formatMonthYear(monthKey: DateKey): string {
 }
 
 const dayMonthFmt = fmt({ day: "numeric", month: "long" });
+const dayMonthShortFmt = fmt({ day: "numeric", month: "short" });
+
+/** "21 Dec" */
+export function formatDayMonthShort(key: DateKey): string {
+  return dayMonthShortFmt.format(parseKey(key));
+}
 
 /** "21 – 27 December 2026", or "28 December – 3 January 2027" across months. */
 export function formatWeekRange(weekKey: DateKey): string {

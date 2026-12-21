@@ -1,3 +1,4 @@
+import navStyles from "@/components/WeekNav.module.css";
 import { WEEKDAYS_SHORT } from "@/lib/dates";
 import styles from "./WeekView.module.css";
 
@@ -5,8 +6,8 @@ import styles from "./WeekView.module.css";
 export default function WeekSkeleton() {
   return (
     <div className={styles.layout} aria-busy="true">
-      <div className={styles.toolbar}>
-        <h2 className={styles.range}>Loading the week…</h2>
+      <div className={navStyles.toolbar}>
+        <h2 className={navStyles.range}>Loading the week…</h2>
       </div>
       <div className={styles.columns}>
         {WEEKDAYS_SHORT.map((d, i) => (

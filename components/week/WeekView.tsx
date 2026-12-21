@@ -3,33 +3,13 @@
 import { useMemo, useState } from "react";
 import EventSheet, { type SheetTarget } from "@/components/events/EventSheet";
 import { useCalendarEvents } from "@/components/events/useCalendarEvents";
-import { ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
-import {
-  addDays,
-  formatLongDay,
-  formatWeekRange,
-  parseKey,
-  weekDays,
-  weekOf,
-  WEEKDAYS_SHORT,
-  type DateKey,
-} from "@/lib/dates";
+import WeekNav from "@/components/WeekNav";
+import { addDays, formatLongDay, weekDays, weekOf, WEEKDAYS_SHORT, type DateKey } from "@/lib/dates";
 import { eventTimeLabel, type CalendarEvent, type EventInput } from "@/lib/events";
 import { WHO_LABEL } from "@/lib/people";
 import { useSwipe } from "@/lib/useSwipe";
 import { useToday } from "@/lib/useToday";
 import styles from "./WeekView.module.css";
-
-const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
-
-/** "This week", "Next week" or "Last week" when the shown week is close by. */
-function relativeWeek(week: DateKey, currentWeek: DateKey): string | null {
-  const diff = Math.round((parseKey(week).getTime() - parseKey(currentWeek).getTime()) / WEEK_MS);
-  if (diff === 0) return "This week";
-  if (diff === 1) return "Next week";
-  if (diff === -1) return "Last week";
-  return null;
-}
 
 export default function WeekView({
   initialToday,
@@ -77,37 +57,10 @@ export default function WeekView({
   };
 
   const swipe = useSwipe((direction) => showWeek(addDays(week, direction === "left" ? 7 : -7)));
-  const relative = relativeWeek(week, weekOf(today));
 
   return (
     <div className={styles.layout}>
-      <div className={styles.toolbar}>
-        <h2 className={styles.range} aria-live="polite">
-          {formatWeekRange(week)}
-          {relative && <span className={styles.relative}>{relative}</span>}
-        </h2>
-        <div className={styles.navButtons}>
-          <button
-            type="button"
-            className={styles.iconButton}
-            onClick={() => showWeek(addDays(week, -7))}
-            aria-label="Previous week"
-          >
-            <ChevronLeftIcon size={18} />
-          </button>
-          <button type="button" className={styles.todayButton} onClick={() => showWeek(weekOf(today))}>
-            Today
-          </button>
-          <button
-            type="button"
-            className={styles.iconButton}
-            onClick={() => showWeek(addDays(week, 7))}
-            aria-label="Next week"
-          >
-            <ChevronRightIcon size={18} />
-          </button>
-        </div>
-      </div>
+      <WeekNav week={week} today={today} onChange={showWeek} />
 
       {error && (
         <p className={styles.error} role="alert">

@@ -7,65 +7,6 @@
   gap: 12px;
 }
 
-/* ---------- Week navigation ---------- */
-
-.toolbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
-
-.range {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  font-size: 20px;
-  font-weight: 800;
-  min-width: 0;
-}
-
-.relative {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--muted);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.navButtons {
-  display: flex;
-  gap: 8px;
-  flex: none;
-}
-
-.iconButton,
-.todayButton {
-  height: var(--touch);
-  border-radius: var(--radius-control);
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--ink);
-}
-
-.iconButton {
-  width: var(--touch);
-  display: grid;
-  place-items: center;
-}
-
-.todayButton {
-  padding: 0 14px;
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.iconButton:active,
-.todayButton:active {
-  background: var(--line);
-}
-
 .error {
   font-size: 14px;
   font-weight: 600;
@@ -210,18 +151,6 @@
 @media (max-width: 699px) {
   .layout {
     height: auto;
-  }
-
-  .range {
-    font-size: 17px;
-  }
-
-  .navButtons {
-    gap: 6px;
-  }
-
-  .todayButton {
-    padding: 0 12px;
   }
 
   .columns {

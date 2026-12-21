@@ -42,6 +42,50 @@ export async function fetchShoppingItems(supabase: SupabaseClient) {
   return (data ?? []) as ShoppingItem[];
 }
 
+/**
+ * Put several items on the shopping list at once (e.g. a meal's ingredients).
+ * Anything already to buy is left alone; anything in "Got it" goes back on.
+ */
+export async function addItemsToShopping(
+  supabase: SupabaseClient,
+  names: string[],
+  source: ShoppingItem["source"],
+): Promise<{ added: number; alreadyOn: number }> {
+  const wanted = new Map<string, string>();
+  for (const raw of names) {
+    const name = raw.trim().replace(/\s+/g, " ");
+    if (name && !wanted.has(itemKey(name))) wanted.set(itemKey(name), name);
+  }
+  if (wanted.size === 0) return { added: 0, alreadyOn: 0 };
+
+  const { data, error } = await supabase.from("shopping_items").select("id,name,done");
+  if (error) throw new Error(error.message);
+  const existing = new Map((data ?? []).map((i) => [itemKey(i.name), i as Pick<ShoppingItem, "id" | "done">]));
+
+  const toInsert: { name: string; source: ShoppingItem["source"] }[] = [];
+  const toRestore: string[] = [];
+  let alreadyOn = 0;
+  for (const [key, name] of wanted) {
+    const found = existing.get(key);
+    if (!found) toInsert.push({ name, source });
+    else if (found.done) toRestore.push(found.id);
+    else alreadyOn++;
+  }
+
+  if (toInsert.length > 0) {
+    const { error: insertError } = await supabase.from("shopping_items").insert(toInsert);
+    if (insertError) throw new Error(insertError.message);
+  }
+  if (toRestore.length > 0) {
+    const { error: restoreError } = await supabase
+      .from("shopping_items")
+      .update({ done: false, done_at: null })
+      .in("id", toRestore);
+    if (restoreError) throw new Error(restoreError.message);
+  }
+  return { added: toInsert.length + toRestore.length, alreadyOn };
+}
+
 export async function fetchQuickOptions(supabase: SupabaseClient) {
   const { data, error } = await supabase
     .from("quick_add_items")
