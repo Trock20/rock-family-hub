@@ -1,7 +1,8 @@
 "use client";
 
-import type { RealtimeChannel } from "@supabase/supabase-js";
-import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
+import EventSheet, { type SheetTarget } from "@/components/events/EventSheet";
+import { useCalendarEvents } from "@/components/events/useCalendarEvents";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
 import {
   addMonths,
@@ -9,33 +10,16 @@ import {
   formatMonthYear,
   monthGrid,
   monthOf,
-  todayKey,
   WEEKDAYS_SHORT,
   type DateKey,
 } from "@/lib/dates";
-import {
-  compareEvents,
-  EVENT_COLUMNS,
-  eventTimeLabel,
-  fetchEventsInRange,
-  type CalendarEvent,
-  type EventInput,
-} from "@/lib/events";
+import { eventTimeLabel, type CalendarEvent, type EventInput } from "@/lib/events";
 import { WHO_LABEL } from "@/lib/people";
-import { createClient } from "@/lib/supabase/client";
-import { useMinute } from "@/lib/useClock";
-import EventSheet, { type SheetTarget } from "./EventSheet";
+import { useSwipe } from "@/lib/useSwipe";
+import { useToday } from "@/lib/useToday";
 import styles from "./MonthView.module.css";
 
-type EventMap = Record<string, CalendarEvent>;
-
 const MAX_PILLS = 2;
-// Safety-net refresh for the kiosk (also picks up a new month after midnight).
-const RESYNC_EVERY_MS = 2 * 60_000;
-
-function toMap(events: CalendarEvent[]): EventMap {
-  return Object.fromEntries(events.map((e) => [e.id, e]));
-}
 
 export default function MonthView({
   initialToday,
@@ -46,16 +30,10 @@ export default function MonthView({
   initialEvents: CalendarEvent[];
   initialError: string | null;
 }) {
-  const [supabase] = useState(createClient);
-
-  // "Today" follows the Melbourne clock, so the kiosk rolls over at midnight.
-  const minute = useMinute();
-  const today = minute === null ? initialToday : todayKey(new Date(minute));
+  const today = useToday(initialToday);
 
   const [month, setMonth] = useState<DateKey>(() => monthOf(initialToday));
   const [selected, setSelected] = useState<DateKey>(initialToday);
-  const [events, setEvents] = useState<EventMap>(() => toMap(initialEvents));
-  const [error, setError] = useState<string | null>(initialError);
   const [sheet, setSheet] = useState<SheetTarget | null>(null);
 
   // At midnight, if the old "today" was selected, move along with the clock.
@@ -72,36 +50,7 @@ export default function MonthView({
   const from = days[0];
   const to = days[days.length - 1];
 
-  const byDate = useMemo(() => {
-    const map: Record<DateKey, CalendarEvent[]> = {};
-    for (const e of Object.values(events)) (map[e.date] ??= []).push(e);
-    for (const list of Object.values(map)) list.sort(compareEvents);
-    return map;
-  }, [events]);
-
-  // ---------- Loading and live sync ----------
-
-  const load = useCallback(
-    async (rangeFrom: DateKey, rangeTo: DateKey) => {
-      try {
-        const rows = await fetchEventsInRange(supabase, rangeFrom, rangeTo);
-        setEvents((prev) => {
-          const next: EventMap = {};
-          for (const e of Object.values(prev)) if (e.date < rangeFrom || e.date > rangeTo) next[e.id] = e;
-          for (const r of rows) next[r.id] = r;
-          return next;
-        });
-        setError(null);
-      } catch {
-        setError("Couldn't refresh the calendar. Check the internet connection.");
-      }
-    },
-    [supabase],
-  );
-
-  const resync = useEffectEvent(() => {
-    void load(from, to);
-  });
+  const { byDate, error, load, save, remove } = useCalendarEvents({ initialEvents, initialError, from, to });
 
   /** Switch the visible month and fetch its events. */
   const showMonth = (next: DateKey) => {
@@ -110,89 +59,17 @@ export default function MonthView({
     void load(grid[0], grid[grid.length - 1]);
   };
 
-  const applyChange = useEffectEvent((type: string, row: Partial<CalendarEvent>) => {
-    if (!row.id) return;
-    const id = row.id;
-    if (type === "DELETE") {
-      setEvents((prev) => {
-        if (!prev[id]) return prev;
-        const next = { ...prev };
-        delete next[id];
-        return next;
-      });
-    } else {
-      setEvents((prev) => ({ ...prev, [id]: row as CalendarEvent }));
-    }
-  });
-
-  // Realtime: other devices' changes arrive here. Also resync after the iPad
-  // wakes, comes back online, or every few minutes, in case a message was missed.
-  useEffect(() => {
-    let channel: RealtimeChannel | null = null;
-    let cancelled = false;
-
-    (async () => {
-      const { data } = await supabase.auth.getSession();
-      if (data.session) await supabase.realtime.setAuth(data.session.access_token);
-      if (cancelled) return;
-      channel = supabase
-        .channel("events-feed")
-        .on("postgres_changes", { event: "*", schema: "public", table: "events" }, (payload) => {
-          const row = (payload.eventType === "DELETE" ? payload.old : payload.new) as Partial<CalendarEvent>;
-          applyChange(payload.eventType, row);
-        })
-        .subscribe((status) => {
-          // Catch up on anything missed while disconnected.
-          if (status === "SUBSCRIBED") resync();
-        });
-    })();
-
-    const onWake = () => {
-      if (document.visibilityState === "visible") resync();
-    };
-    document.addEventListener("visibilitychange", onWake);
-    window.addEventListener("online", onWake);
-    const timer = setInterval(onWake, RESYNC_EVERY_MS);
-
-    return () => {
-      cancelled = true;
-      if (channel) void supabase.removeChannel(channel);
-      document.removeEventListener("visibilitychange", onWake);
-      window.removeEventListener("online", onWake);
-      clearInterval(timer);
-    };
-  }, [supabase]);
-
-  // ---------- Create / update / delete ----------
-
   const saveEvent = async (input: EventInput, id?: string) => {
-    const query = id
-      ? supabase.from("events").update(input).eq("id", id)
-      : supabase.from("events").insert(input);
-    const { data, error: saveError } = await query.select(EVENT_COLUMNS).single();
-    if (saveError) throw new Error(saveError.message);
-    const saved = data as CalendarEvent;
-    setEvents((prev) => ({ ...prev, [saved.id]: saved }));
+    const saved = await save(input, id);
     setSelected(saved.date);
     if (monthOf(saved.date) !== month) showMonth(monthOf(saved.date));
     setSheet(null);
   };
 
-  const deleteEvent = useCallback(
-    async (id: string) => {
-      const { error: deleteError } = await supabase.from("events").delete().eq("id", id);
-      if (deleteError) throw new Error(deleteError.message);
-      setEvents((prev) => {
-        const next = { ...prev };
-        delete next[id];
-        return next;
-      });
-      setSheet(null);
-    },
-    [supabase],
-  );
-
-  // ---------- Navigation ----------
+  const deleteEvent = async (id: string) => {
+    await remove(id);
+    setSheet(null);
+  };
 
   const goToday = () => {
     showMonth(monthOf(today));
@@ -200,20 +77,7 @@ export default function MonthView({
   };
 
   // Swipe left/right on the grid to change month.
-  const swipe = useRef<{ x: number; y: number } | null>(null);
-  const onTouchStart = (e: React.TouchEvent) => {
-    const t = e.touches[0];
-    swipe.current = { x: t.clientX, y: t.clientY };
-  };
-  const onTouchEnd = (e: React.TouchEvent) => {
-    const start = swipe.current;
-    swipe.current = null;
-    if (!start) return;
-    const t = e.changedTouches[0];
-    const dx = t.clientX - start.x;
-    const dy = t.clientY - start.y;
-    if (Math.abs(dx) > 70 && Math.abs(dy) < 50) showMonth(addMonths(month, dx < 0 ? 1 : -1));
-  };
+  const swipe = useSwipe((direction) => showMonth(addMonths(month, direction === "left" ? 1 : -1)));
 
   const selectedEvents = byDate[selected] ?? [];
   const thisMonth = month.slice(0, 7);
@@ -263,8 +127,7 @@ export default function MonthView({
         <div
           className={styles.grid}
           style={{ "--weeks": days.length / 7 } as React.CSSProperties}
-          onTouchStart={onTouchStart}
-          onTouchEnd={onTouchEnd}
+          {...swipe}
         >
           {days.map((key) => {
             const dayEvents = byDate[key] ?? [];

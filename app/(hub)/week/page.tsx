@@ -1,10 +1,22 @@
-import ComingSoon from "@/components/ComingSoon";
+import { Suspense } from "react";
+import WeekSkeleton from "@/components/week/WeekSkeleton";
+import WeekView from "@/components/week/WeekView";
+import { addDays, weekOf } from "@/lib/dates";
+import { loadInitialEvents } from "@/lib/events-server";
 
 export default function WeekPage() {
   return (
-    <ComingSoon
-      name="Week"
-      blurb="Monday to Sunday columns. Tap empty space to add an event, tap an event to edit it."
-    />
+    <Suspense fallback={<WeekSkeleton />}>
+      <WeekData />
+    </Suspense>
   );
+}
+
+/** Loads this week's events on the server so the columns paint filled in. */
+async function WeekData() {
+  const { today, events, error } = await loadInitialEvents((today) => {
+    const monday = weekOf(today);
+    return [monday, addDays(monday, 6)];
+  });
+  return <WeekView initialToday={today} initialEvents={events} initialError={error} />;
 }

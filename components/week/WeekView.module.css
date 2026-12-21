@@ -1,0 +1,262 @@
+/* Week view: Monday–Sunday columns (design-reference.html "This week") */
+
+.layout {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ---------- Week navigation ---------- */
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.range {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 20px;
+  font-weight: 800;
+  min-width: 0;
+}
+
+.relative {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.navButtons {
+  display: flex;
+  gap: 8px;
+  flex: none;
+}
+
+.iconButton,
+.todayButton {
+  height: var(--touch);
+  border-radius: var(--radius-control);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.iconButton {
+  width: var(--touch);
+  display: grid;
+  place-items: center;
+}
+
+.todayButton {
+  padding: 0 14px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.iconButton:active,
+.todayButton:active {
+  background: var(--line);
+}
+
+.error {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* ---------- Day columns ---------- */
+
+.columns {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.column {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 10px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 2px solid var(--line);
+}
+
+.column[data-weekend] {
+  background: var(--sub);
+}
+
+.column[data-today] {
+  border-color: var(--ink);
+}
+
+.dayHead {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 4px;
+}
+
+.dow {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.num {
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: pointer;
+  scrollbar-width: none;
+}
+
+.event {
+  flex: none;
+  width: 100%;
+  min-height: var(--touch);
+  border: 0;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--p-soft);
+  color: var(--p-text);
+  display: flex;
+  flex-direction: column;
+}
+
+.event:active {
+  filter: brightness(0.96);
+}
+
+.eventTime {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.eventTitle {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.add {
+  height: var(--touch);
+  flex: none;
+  border-radius: 12px;
+  border: 1.5px dashed var(--ring);
+  background: transparent;
+  color: var(--muted);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.add:active {
+  background: var(--line);
+}
+
+/* ---------- Narrower tablets: tighter columns ---------- */
+
+@media (max-width: 999px) {
+  .columns {
+    gap: 6px;
+  }
+
+  .column {
+    padding: 10px 6px;
+    border-radius: 14px;
+  }
+
+  .event {
+    padding: 6px 7px;
+  }
+
+  .eventTitle {
+    font-size: 13px;
+  }
+}
+
+/* ---------- Phones: one card per day, stacked ---------- */
+
+@media (max-width: 699px) {
+  .layout {
+    height: auto;
+  }
+
+  .range {
+    font-size: 17px;
+  }
+
+  .navButtons {
+    gap: 6px;
+  }
+
+  .todayButton {
+    padding: 0 12px;
+  }
+
+  .columns {
+    flex: none;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .column {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr) var(--touch);
+    align-items: start;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 16px;
+  }
+
+  .dayHead {
+    padding: 0;
+  }
+
+  .num {
+    font-size: 22px;
+  }
+
+  .list {
+    min-height: var(--touch);
+    overflow: visible;
+  }
+
+  .event {
+    padding: 8px 10px;
+  }
+
+  .eventTitle {
+    font-size: 14px;
+  }
+}

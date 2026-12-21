@@ -73,6 +73,17 @@ export function monthGrid(monthKey: DateKey): DateKey[] {
   return Array.from({ length: weeks * 7 }, (_, i) => addDays(start, i));
 }
 
+/** A week is identified by its Monday. */
+export function weekOf(key: DateKey): DateKey {
+  const lead = (parseKey(key).getUTCDay() + 6) % 7; // Monday = 0
+  return addDays(key, -lead);
+}
+
+/** Monday to Sunday date keys for a week. */
+export function weekDays(weekKey: DateKey): DateKey[] {
+  return Array.from({ length: 7 }, (_, i) => addDays(weekKey, i));
+}
+
 const fmt = (options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat(LOCALE, { ...options, timeZone: "UTC" });
 
@@ -87,6 +98,18 @@ export function formatLongDay(key: DateKey): string {
 /** "December 2026" */
 export function formatMonthYear(monthKey: DateKey): string {
   return monthYearFmt.format(parseKey(monthKey));
+}
+
+const dayMonthFmt = fmt({ day: "numeric", month: "long" });
+
+/** "21 – 27 December 2026", or "28 December – 3 January 2027" across months. */
+export function formatWeekRange(weekKey: DateKey): string {
+  const start = parseKey(weekKey);
+  const end = parseKey(addDays(weekKey, 6));
+  const tail = `${dayMonthFmt.format(end)} ${end.getUTCFullYear()}`;
+  return start.getUTCMonth() === end.getUTCMonth()
+    ? `${start.getUTCDate()} – ${tail}`
+    : `${dayMonthFmt.format(start)} – ${tail}`;
 }
 
 export const WEEKDAYS_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];

@@ -56,6 +56,9 @@ export default function EventSheet({ target, today, onClose, onSave, onDelete }:
     document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = overflow;
+      // Leave the top layer properly before React removes the dialog, so the
+      // page behind is never left inert (older Safari kept it blocked).
+      if (dialog.open) dialog.close();
     };
   }, []);
 
