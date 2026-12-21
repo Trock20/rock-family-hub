@@ -218,9 +218,58 @@
   gap: 14px;
 }
 
+.quickHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: var(--touch);
+  margin: -10px 0;
+}
+
 .quickTitle {
   font-size: 18px;
   font-weight: 800;
+}
+
+.hint {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.addOption {
+  height: 48px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  border: 1.5px dashed var(--ring);
+  background: transparent;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.addOption:active {
+  background: var(--line);
+}
+
+.optionForm {
+  display: flex;
+  gap: 8px;
+}
+
+.cancel {
+  height: 52px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--sub);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.addButton:disabled {
+  opacity: 0.6;
 }
 
 .chips {
@@ -250,6 +299,13 @@
 .chip[data-on] {
   border-color: var(--accent);
   color: var(--accent);
+  background: var(--surface);
+}
+
+.chip[data-remove] {
+  border-style: dashed;
+  border-color: var(--danger);
+  color: var(--danger);
   background: var(--surface);
 }
 

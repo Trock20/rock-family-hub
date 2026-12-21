@@ -1,19 +1,47 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CheckIcon } from "@/components/icons";
-import { itemKey, MAX_ITEM_LENGTH, QUICK_ADD, type ShoppingItem } from "@/lib/shopping";
+import { CheckIcon, CloseIcon } from "@/components/icons";
+import {
+  itemKey,
+  MAX_ITEM_LENGTH,
+  MAX_OPTION_LENGTH,
+  type QuickOption,
+  type ShoppingItem,
+} from "@/lib/shopping";
 import styles from "./ShoppingView.module.css";
+import { useQuickOptions } from "./useQuickOptions";
 import { useShoppingList } from "./useShoppingList";
 
 export default function ShoppingView({
   initialItems,
+  initialOptions,
   initialError,
 }: {
   initialItems: ShoppingItem[];
+  /** null when the quick_add_items table doesn't exist yet. */
+  initialOptions: QuickOption[] | null;
   initialError: string | null;
 }) {
   const { toBuy, got, error, add, setDone, clearGot } = useShoppingList(initialItems, initialError);
+  const quick = useQuickOptions(initialOptions);
+  const [editingQuick, setEditingQuick] = useState(false);
+  const [newOption, setNewOption] = useState<string | null>(null); // null = form closed
+  const [savingOption, setSavingOption] = useState(false);
+
+  const saveOption = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newOption?.trim() || savingOption) return;
+    setSavingOption(true);
+    try {
+      await quick.addOption(newOption);
+      setNewOption(null);
+    } catch {
+      // The message is shown on the card; keep the text so it can be retried.
+    } finally {
+      setSavingOption(false);
+    }
+  };
   const [draft, setDraft] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -142,26 +170,105 @@ export default function ShoppingView({
       </section>
 
       <section className={`${styles.card} ${styles.quickCard}`} aria-labelledby="quick-title">
-        <h2 id="quick-title" className={styles.quickTitle}>
-          Quick add
-        </h2>
+        <div className={styles.quickHead}>
+          <h2 id="quick-title" className={styles.quickTitle}>
+            Quick add
+          </h2>
+          {quick.saved && quick.options.length > 0 && (
+            <button
+              type="button"
+              className={styles.clear}
+              aria-pressed={editingQuick}
+              onClick={() => {
+                setEditingQuick((v) => !v);
+                setNewOption(null);
+              }}
+            >
+              {editingQuick ? "Done" : "Edit"}
+            </button>
+          )}
+        </div>
+
+        {editingQuick && <p className={styles.hint}>Tap an option to remove it from quick add.</p>}
+
         <div className={styles.chips}>
-          {QUICK_ADD.map((name) => {
-            const on = onList.has(itemKey(name));
+          {quick.options.map((option) => {
+            if (editingQuick) {
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  className={styles.chip}
+                  data-remove
+                  onClick={() => void quick.removeOption(option)}
+                  aria-label={`Remove ${option.name} from quick add`}
+                >
+                  {option.name} <CloseIcon size={14} />
+                </button>
+              );
+            }
+            const on = onList.has(itemKey(option.name));
             return (
               <button
-                key={name}
+                key={option.id}
                 type="button"
                 className={styles.chip}
                 data-on={on || undefined}
-                onClick={() => void addAndFlash(name, "quick").catch(() => {})}
-                aria-label={on ? `${name} is on the list` : `Add ${name}`}
+                onClick={() => void addAndFlash(option.name, "quick").catch(() => {})}
+                aria-label={on ? `${option.name} is on the list` : `Add ${option.name}`}
               >
-                {on ? <CheckIcon size={14} /> : "+"} {name}
+                {on ? <CheckIcon size={14} /> : "+"} {option.name}
               </button>
             );
           })}
+
+          {quick.saved && !editingQuick && newOption === null && (
+            <button type="button" className={styles.addOption} onClick={() => setNewOption("")}>
+              + Add option
+            </button>
+          )}
         </div>
+
+        {newOption !== null && (
+          <form className={styles.optionForm} onSubmit={saveOption}>
+            <label htmlFor="new-option" className="visually-hidden">
+              New quick add option
+            </label>
+            <input
+              id="new-option"
+              className={styles.addInput}
+              value={newOption}
+              onChange={(e) => setNewOption(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") setNewOption(null);
+              }}
+              placeholder="e.g. Cheese"
+              maxLength={MAX_OPTION_LENGTH}
+              autoComplete="off"
+              autoCapitalize="sentences"
+              enterKeyHint="done"
+              autoFocus
+            />
+            <button type="submit" className={styles.addButton} disabled={savingOption}>
+              Save
+            </button>
+            <button type="button" className={styles.cancel} onClick={() => setNewOption(null)}>
+              Cancel
+            </button>
+          </form>
+        )}
+
+        {quick.error && (
+          <p className={styles.error} role="alert">
+            {quick.error}
+          </p>
+        )}
+        {!quick.saved && (
+          <p className={styles.hint}>
+            To add your own options, run supabase/migrations/0003_quick_add.sql in the Supabase SQL editor.
+          </p>
+        )}
+
         <p className={styles.note}>
           Ingredients picked on the Meals screen land here too. The same list opens on both your phones.
         </p>

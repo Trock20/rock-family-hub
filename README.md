@@ -32,6 +32,8 @@ This creates every v1 table, locks them to signed-in users (RLS) and turns on re
 
 Then do the same with `supabase/migrations/0002_realtime_all.sql`, which turns on realtime for the shopping list, meals, chores and bills so every device updates live. Also safe to run again.
 
+Then `supabase/migrations/0003_quick_add.sql`, which stores the Shopping screen's quick-add chips (starting with the usual staples) so options you add stay put on every device.
+
 ### 3. The household login
 
 1. Supabase → **Authentication → Users → Add user → Create new user**. Enter the household email and a password, and tick **Auto Confirm User**.
