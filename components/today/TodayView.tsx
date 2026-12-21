@@ -14,6 +14,7 @@ import { isDueOn, type Chore, type ChoreCompletion } from "@/lib/chores";
 import { eventTimeLabel, type CalendarEvent, type EventInput } from "@/lib/events";
 import { mealKey, type Meal } from "@/lib/meals";
 import { WHO_LABEL } from "@/lib/people";
+import { useIdleReset } from "@/lib/kiosk";
 import { useToday } from "@/lib/useToday";
 import styles from "./TodayView.module.css";
 
@@ -55,6 +56,7 @@ export default function TodayView({ initial }: { initial: TodayData }) {
   const bills = useBills({ initialBills: initial.bills, initialError: null, today });
 
   const [sheet, setSheet] = useState<SheetTarget | null>(null);
+  useIdleReset(() => setSheet(null));
 
   const todaysEvents = events.byDate[today] ?? [];
   const dinner = meals.meals[mealKey(today, "dinner")];

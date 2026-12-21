@@ -9,6 +9,7 @@ import {
   type QuickOption,
   type ShoppingItem,
 } from "@/lib/shopping";
+import { useIdleReset } from "@/lib/kiosk";
 import styles from "./ShoppingView.module.css";
 import { useQuickOptions } from "./useQuickOptions";
 import { useShoppingList } from "./useShoppingList";
@@ -43,6 +44,13 @@ export default function ShoppingView({
     }
   };
   const [draft, setDraft] = useState("");
+
+  // Kiosk idle: close the add-option form and edit mode, drop a half-typed item.
+  useIdleReset(() => {
+    setNewOption(null);
+    setEditingQuick(false);
+    setDraft("");
+  });
   const inputRef = useRef<HTMLInputElement>(null);
 
   // Briefly highlight an item that was added (or was already on the list).

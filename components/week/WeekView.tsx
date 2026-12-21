@@ -8,6 +8,7 @@ import { addDays, formatLongDay, weekDays, weekOf, WEEKDAYS_SHORT, type DateKey 
 import { eventTimeLabel, type CalendarEvent, type EventInput } from "@/lib/events";
 import { WHO_LABEL } from "@/lib/people";
 import { useSwipe } from "@/lib/useSwipe";
+import { useIdleReset } from "@/lib/kiosk";
 import { useToday } from "@/lib/useToday";
 import styles from "./WeekView.module.css";
 
@@ -44,6 +45,12 @@ export default function WeekView({
     setWeek(next);
     void load(next, addDays(next, 6));
   };
+
+  // Kiosk idle: drop any half-finished edit and show this week again.
+  useIdleReset(() => {
+    setSheet(null);
+    showWeek(weekOf(today));
+  });
 
   const saveEvent = async (input: EventInput, id?: string) => {
     const saved = await save(input, id);

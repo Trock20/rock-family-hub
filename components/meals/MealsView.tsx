@@ -14,6 +14,7 @@ import {
 import { mealKey, MealTakenError, SLOT_LABEL, type Meal, type MealInput, type MealSlot } from "@/lib/meals";
 import { addItemsToShopping, itemKey } from "@/lib/shopping";
 import { useSwipe } from "@/lib/useSwipe";
+import { useIdleReset } from "@/lib/kiosk";
 import { useToday } from "@/lib/useToday";
 import MealSheet from "./MealSheet";
 import styles from "./MealsView.module.css";
@@ -68,6 +69,14 @@ export default function MealsView({
     void load(next, addDays(next, 6));
   };
   const swipe = useSwipe((direction) => showWeek(addDays(week, direction === "left" ? 7 : -7)));
+
+  // Kiosk idle: drop any half-finished edit and picks, and show this week again.
+  useIdleReset(() => {
+    setEditing(null);
+    setSelection({});
+    setStatus("");
+    showWeek(weekOf(today));
+  });
 
   // Only count ticks whose ingredient still exists (a meal may have been edited since).
   const picked = useMemo(() => {

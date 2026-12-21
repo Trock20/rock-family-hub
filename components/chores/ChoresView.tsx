@@ -13,6 +13,7 @@ import {
 } from "@/lib/chores";
 import type { DateKey } from "@/lib/dates";
 import { WHO_LABEL } from "@/lib/people";
+import { useIdleReset } from "@/lib/kiosk";
 import { useToday } from "@/lib/useToday";
 import ChoreSheet, { type ChoreTarget } from "./ChoreSheet";
 import styles from "./ChoresView.module.css";
@@ -48,6 +49,7 @@ export default function ChoresView({
     today,
   });
   const [sheet, setSheet] = useState<ChoreTarget | null>(null);
+  useIdleReset(() => setSheet(null));
 
   // Repeating chores: each shows its next occurrence (today if it's due today).
   const scheduled: Row[] = chores

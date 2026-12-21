@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { billStatus, formatMoney, paidToday, REPEAT_LABEL, type Bill, type BillInput } from "@/lib/bills";
 import type { DateKey } from "@/lib/dates";
+import { useIdleReset } from "@/lib/kiosk";
 import { useToday } from "@/lib/useToday";
 import BillSheet from "./BillSheet";
 import styles from "./BillsView.module.css";
@@ -22,6 +23,7 @@ export default function BillsView({
   const today = useToday(initialToday);
   const { bills, error, markPaid, undoPaid, save, remove } = useBills({ initialBills, initialError, today });
   const [sheet, setSheet] = useState<SheetState>(null);
+  useIdleReset(() => setSheet(null));
 
   // Most urgent first. A bill paid today keeps its old place, so Undo is right where you tapped.
   const sortKey = (b: Bill) => (paidToday(b, today) ? (b.paid_for ?? b.due_date) : b.due_date);

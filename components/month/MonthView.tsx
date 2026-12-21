@@ -16,6 +16,7 @@ import {
 import { eventTimeLabel, type CalendarEvent, type EventInput } from "@/lib/events";
 import { WHO_LABEL } from "@/lib/people";
 import { useSwipe } from "@/lib/useSwipe";
+import { useIdleReset } from "@/lib/kiosk";
 import { useToday } from "@/lib/useToday";
 import styles from "./MonthView.module.css";
 
@@ -75,6 +76,12 @@ export default function MonthView({
     showMonth(monthOf(today));
     setSelected(today);
   };
+
+  // Kiosk idle: drop any half-finished edit and show this month again.
+  useIdleReset(() => {
+    setSheet(null);
+    goToday();
+  });
 
   // Swipe left/right on the grid to change month.
   const swipe = useSwipe((direction) => showMonth(addMonths(month, direction === "left" ? 1 : -1)));
