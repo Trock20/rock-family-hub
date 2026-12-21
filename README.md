@@ -65,6 +65,25 @@ If the page loads but nothing works, add that address to `allowedDevOrigins` in 
 On the deployed (https) site in Safari: **Share → Add to Home Screen**. It opens full screen as "Rock Family Hub".
 Sign in once inside the Home Screen app: it keeps its own sign-in, separate from Safari.
 
+## Today widget (Scriptable)
+
+A Home Screen / Lock Screen widget for iPhone or iPad showing today: next events, dinner, chores done and bills due.
+It reads only `GET /api/summary`, a read-only route that returns a small, versioned JSON summary, so app and database
+changes don't break the widget.
+
+1. **Keys** (server-only, never `NEXT_PUBLIC_`), in `.env.local` and in Vercel → Settings → Environment Variables:
+   - `SUPABASE_SECRET_KEY`: Supabase → Project Settings → API Keys → **Secret keys** (`sb_secret_...`).
+     Only the summary route uses it, only to read.
+   - `SUMMARY_API_KEY`: any long random string (`node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`).
+   Redeploy after adding them on Vercel.
+2. **Check it:** `curl -H "Authorization: Bearer <SUMMARY_API_KEY>" https://rock-family-hub.vercel.app/api/summary`
+   returns JSON; without the header it returns 401.
+3. **Widget:** install **Scriptable** from the App Store, make a new script, paste in `widget/RockFamilyHub.js`, tap ▶,
+   choose **Set the key** and paste the `SUMMARY_API_KEY`. Then add a Scriptable widget, long-press it → **Edit Widget**
+   → Script: the one you made. Small, medium, large and Lock Screen sizes all work.
+
+To change the key: update `SUMMARY_API_KEY` on Vercel (and redeploy), then **Set the key** again in Scriptable.
+
 ## Useful scripts
 
 | Command | What it does |

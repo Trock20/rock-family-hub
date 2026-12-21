@@ -7,7 +7,8 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Everything except Next internals, the PWA manifest, icons and other static files.
-    "/((?!_next/static|_next/image|manifest.webmanifest|icons/|apple-touch-icon|favicon|.*\\.(?:png|jpg|jpeg|svg|ico|webp|webmanifest|txt)$).*)",
+    // Everything except Next internals, the PWA manifest, icons and other static files,
+    // and the widget's summary route (it checks its own key; the widget can't log in).
+    "/((?!api/summary|_next/static|_next/image|manifest.webmanifest|icons/|apple-touch-icon|favicon|.*\\.(?:png|jpg|jpeg|svg|ico|webp|webmanifest|txt)$).*)",
   ],
 };
