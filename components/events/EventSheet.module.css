@@ -10,71 +10,6 @@
   max-width: 220px;
 }
 
-.segmented {
-  height: 56px;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  padding: 4px;
-  gap: 4px;
-  border-radius: 14px;
-  border: 1px solid var(--line);
-  background: var(--sub);
-}
-
-.segment {
-  border: 0;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--muted);
-  font-size: 15px;
-  font-weight: 700;
-}
-
-.segment[aria-checked="true"] {
-  background: var(--ink);
-  color: var(--bg);
-}
-
-.whoGrid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.whoChip {
-  min-height: 56px;
-  padding: 0 14px;
-  border-radius: 14px;
-  border: 2px solid transparent;
-  background: var(--p-soft);
-  color: var(--p-text);
-  font-size: 16px;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  text-align: left;
-}
-
-.whoChip[aria-checked="true"] {
-  border-color: var(--p-dot);
-}
-
-.whoMark {
-  width: 22px;
-  height: 22px;
-  flex: none;
-  border-radius: 50%;
-  border: 2px solid var(--p-dot);
-  display: grid;
-  place-items: center;
-  color: #fff;
-}
-
-.whoChip[aria-checked="true"] .whoMark {
-  background: var(--p-dot);
-}
-
 @media (max-width: 699px) {
   .row {
     grid-template-columns: minmax(0, 1fr);
@@ -82,9 +17,5 @@
 
   .timeInput {
     max-width: none;
-  }
-
-  .whoGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

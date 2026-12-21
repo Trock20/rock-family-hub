@@ -1,11 +1,11 @@
 "use client";
 
 import { useId, useState } from "react";
-import { CheckIcon } from "@/components/icons";
 import Sheet, { DeleteButton, sheetStyles as sheet } from "@/components/sheet/Sheet";
+import WhoPicker from "@/components/WhoPicker";
 import { melbourneNow, toInputTime, type DateKey } from "@/lib/dates";
 import type { CalendarEvent, EventInput } from "@/lib/events";
-import { WHO_KEYS, WHO_LABEL, type WhoKey } from "@/lib/people";
+import type { WhoKey } from "@/lib/people";
 import styles from "./EventSheet.module.css";
 
 export type SheetTarget = { mode: "new"; date: DateKey } | { mode: "edit"; event: CalendarEvent };
@@ -131,12 +131,12 @@ export default function EventSheet({ target, today, onClose, onSave, onDelete }:
           <span className={sheet.label} id={`${id}-when`}>
             When
           </span>
-          <div className={styles.segmented} role="radiogroup" aria-labelledby={`${id}-when`}>
+          <div className={sheet.segmented} role="radiogroup" aria-labelledby={`${id}-when`}>
             <button
               type="button"
               role="radio"
               aria-checked={!allDay}
-              className={styles.segment}
+              className={sheet.segment}
               onClick={() => setAllDay(false)}
             >
               At a time
@@ -145,7 +145,7 @@ export default function EventSheet({ target, today, onClose, onSave, onDelete }:
               type="button"
               role="radio"
               aria-checked={allDay}
-              className={styles.segment}
+              className={sheet.segment}
               onClick={() => setAllDay(true)}
             >
               All day
@@ -172,27 +172,7 @@ export default function EventSheet({ target, today, onClose, onSave, onDelete }:
         <span className={sheet.label} id={`${id}-who`}>
           Who
         </span>
-        <div className={styles.whoGrid} role="radiogroup" aria-labelledby={`${id}-who`}>
-          {WHO_KEYS.map((key) => {
-            const on = who === key;
-            return (
-              <button
-                key={key}
-                type="button"
-                role="radio"
-                aria-checked={on}
-                data-who={key}
-                className={styles.whoChip}
-                onClick={() => setWho(key)}
-              >
-                <span className={styles.whoMark} aria-hidden="true">
-                  {on && <CheckIcon size={14} />}
-                </span>
-                {WHO_LABEL[key]}
-              </button>
-            );
-          })}
-        </div>
+        <WhoPicker value={who} onChange={setWho} labelledBy={`${id}-who`} />
       </div>
 
       {error && (
