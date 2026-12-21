@@ -1,10 +1,48 @@
-import ComingSoon from "@/components/ComingSoon";
+import { Suspense } from "react";
+import TodaySkeleton from "@/components/today/TodaySkeleton";
+import TodayView, { type TodayData } from "@/components/today/TodayView";
+import { fetchBills } from "@/lib/bills";
+import { fetchChoreBoard } from "@/lib/chores";
+import { todayKey } from "@/lib/dates";
+import { fetchEventsInRange } from "@/lib/events";
+import { fetchMealsInRange } from "@/lib/meals";
+import { describeLoadError, requireHousehold } from "@/lib/supabase/server";
 
 export default function TodayPage() {
   return (
-    <ComingSoon
-      name="Today"
-      blurb="Today's events, chores due today, tonight's dinner and bills due soon, all on one screen."
-    />
+    <Suspense fallback={<TodaySkeleton />}>
+      <TodayData />
+    </Suspense>
   );
+}
+
+/** Loads everything for today on the server so the screen paints filled in. */
+async function TodayData() {
+  const supabase = await requireHousehold();
+  const today = todayKey();
+
+  // Each part loads on its own: one missing table doesn't blank the whole screen.
+  const [events, meals, board, bills] = await Promise.allSettled([
+    fetchEventsInRange(supabase, today, today),
+    fetchMealsInRange(supabase, today, today),
+    fetchChoreBoard(supabase, today),
+    fetchBills(supabase, today),
+  ]);
+
+  const errors: string[] = [];
+  const pick = <T,>(result: PromiseSettledResult<T>, table: string, fallback: T): T => {
+    if (result.status === "fulfilled") return result.value;
+    errors.push(describeLoadError(result.reason, table));
+    return fallback;
+  };
+
+  const data: TodayData = {
+    today,
+    events: pick(events, "events", []),
+    meals: pick(meals, "meals", []),
+    ...pick(board, "chores", { chores: [], completions: [] }),
+    bills: pick(bills, "bills", []),
+    errors,
+  };
+  return <TodayView initial={data} />;
 }
