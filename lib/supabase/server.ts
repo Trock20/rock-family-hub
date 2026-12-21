@@ -42,8 +42,8 @@ export async function requireHousehold() {
 /** A friendly message for a failed first load, with a hint if the migration is missing. */
 export function describeLoadError(e: unknown, table: string): string {
   const message = e && typeof e === "object" && "message" in e ? String(e.message) : "Unknown error";
-  if (/does not exist|Could not find the table/i.test(message)) {
-    return `The ${table} table doesn't exist yet. Run supabase/migrations/0001_init.sql in the Supabase SQL editor.`;
+  if (/does not exist|Could not find the/i.test(message)) {
+    return `The database is missing something the ${table.replace("_", " ")} screen needs. Run the newest files in supabase/migrations (in number order) in the Supabase SQL editor.`;
   }
   return `Couldn't load ${table.replace("_", " ")}: ${message}`;
 }

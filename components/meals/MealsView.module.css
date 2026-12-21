@@ -39,37 +39,15 @@
   flex-direction: column;
   gap: 8px;
   overflow-y: auto;
-  scrollbar-width: none;
+  scrollbar-width: thin; /* a busy day scrolls; let that show */
 }
 
 .day[data-today] {
   border-color: var(--ink);
 }
 
-.dayMain {
-  flex: none;
-  margin: -6px -8px 0;
-  padding: 6px 8px;
-  border: 0;
-  border-radius: 12px;
-  background: transparent;
-  color: inherit;
-  text-align: left;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.dayMain:active {
-  background: var(--sub);
-}
-
-.day[data-empty] .dayMain {
-  flex: 1;
-  margin-bottom: -6px;
-}
-
 .dayHead {
+  flex: none;
   display: flex;
   justify-content: space-between;
   font-size: 12px;
@@ -79,11 +57,63 @@
   color: var(--muted);
 }
 
+/* A planned lunch or dinner */
+.meal {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.meal + .meal {
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.mealHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 24px;
+}
+
+.slotLabel {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+
+/* Small to look at, but a full 44px to tap */
+.edit {
+  height: var(--touch);
+  margin: -10px -10px -10px 0;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.edit:active {
+  background: var(--sub);
+}
+
 .mealName {
   font-size: 18px;
   font-weight: 800;
   line-height: 1.2;
   overflow-wrap: anywhere;
+}
+
+.meal[data-slot="lunch"] .mealName {
+  font-size: 16px;
 }
 
 .note {
@@ -92,16 +122,42 @@
   color: var(--muted);
 }
 
-.plan {
+.planDinner {
   flex: 1;
-  min-height: var(--touch);
-  display: grid;
-  place-items: center;
+  min-height: 56px;
   border-radius: 14px;
   border: 1.5px dashed var(--ring);
+  background: transparent;
   color: var(--muted);
   font-size: 15px;
   font-weight: 700;
+}
+
+.addLunch {
+  flex: none;
+  align-self: flex-start;
+  height: 36px;
+  margin-top: auto;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  border: 1px dashed var(--ring);
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  /* 44px to tap without a 44px-tall pill */
+  position: relative;
+}
+
+.addLunch::before {
+  content: "";
+  position: absolute;
+  inset: -4px -4px;
+}
+
+.planDinner:active,
+.addLunch:active {
+  background: var(--sub);
 }
 
 .ingredients {
@@ -217,7 +273,7 @@
     padding: 12px 14px;
   }
 
-  .day[data-empty] .dayMain {
+  .planDinner {
     flex: none;
   }
 
@@ -231,6 +287,12 @@
     align-items: center;
     gap: 4px 12px;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  }
+
+  /* Nothing picked: sit at the end of the list instead of covering the days. */
+  .selected[data-idle] {
+    position: static;
+    box-shadow: none;
   }
 
   .selectedLabel,

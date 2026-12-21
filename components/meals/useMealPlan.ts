@@ -2,18 +2,27 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { DateKey } from "@/lib/dates";
-import { deleteMeal, fetchMealsInRange, saveMeal, type Meal, type MealInput } from "@/lib/meals";
+import {
+  deleteMeal,
+  fetchMealsInRange,
+  mealKey,
+  saveMeal,
+  type Meal,
+  type MealInput,
+  type MealSlot,
+} from "@/lib/meals";
 import { createClient } from "@/lib/supabase/client";
 import { useLiveTable } from "@/lib/useLiveTable";
 
-type MealsByDate = Record<DateKey, Meal>;
+/** Meals keyed by mealKey(date, slot). */
+type MealMap = Record<string, Meal>;
 
-const byDate = (meals: Meal[]): MealsByDate => Object.fromEntries(meals.map((m) => [m.date, m]));
+const toMap = (meals: Meal[]): MealMap => Object.fromEntries(meals.map((m) => [mealKey(m.date, m.slot), m]));
 
 /**
- * The dinner plan for the visible week, kept live across devices. A meal and
- * its ingredients live in two tables, so any change to either re-fetches the
- * week (once, shortly after a burst of changes).
+ * The lunch and dinner plan for the visible week, kept live across devices.
+ * A meal and its ingredients live in two tables, so any change to either
+ * re-fetches the week (once, shortly after a burst of changes).
  */
 export function useMealPlan({
   initialMeals,
@@ -27,7 +36,7 @@ export function useMealPlan({
   to: DateKey;
 }) {
   const [supabase] = useState(createClient);
-  const [meals, setMeals] = useState<MealsByDate>(() => byDate(initialMeals));
+  const [meals, setMeals] = useState<MealMap>(() => toMap(initialMeals));
   const [error, setError] = useState<string | null>(initialError);
 
   const load = useCallback(
@@ -35,9 +44,11 @@ export function useMealPlan({
       try {
         const rows = await fetchMealsInRange(supabase, rangeFrom, rangeTo);
         setMeals((prev) => {
-          const next: MealsByDate = {};
-          for (const [date, meal] of Object.entries(prev)) if (date < rangeFrom || date > rangeTo) next[date] = meal;
-          return { ...next, ...byDate(rows) };
+          const next: MealMap = {};
+          for (const [key, meal] of Object.entries(prev)) {
+            if (meal.date < rangeFrom || meal.date > rangeTo) next[key] = meal;
+          }
+          return { ...next, ...toMap(rows) };
         });
         setError(null);
       } catch {
@@ -67,9 +78,9 @@ export function useMealPlan({
   });
 
   const save = useCallback(
-    async (date: DateKey, input: MealInput, id?: string) => {
-      const saved = await saveMeal(supabase, date, input, id);
-      setMeals((prev) => ({ ...prev, [saved.date]: saved }));
+    async (date: DateKey, slot: MealSlot, input: MealInput, id?: string) => {
+      const saved = await saveMeal(supabase, date, slot, input, id);
+      setMeals((prev) => ({ ...prev, [mealKey(saved.date, saved.slot)]: saved }));
       setError(null);
       return saved;
     },
@@ -81,7 +92,7 @@ export function useMealPlan({
       await deleteMeal(supabase, meal.id);
       setMeals((prev) => {
         const next = { ...prev };
-        delete next[meal.date];
+        delete next[mealKey(meal.date, meal.slot)];
         return next;
       });
     },

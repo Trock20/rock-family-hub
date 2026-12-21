@@ -4,12 +4,20 @@ import { useId, useState } from "react";
 import { CloseIcon } from "@/components/icons";
 import Sheet, { DeleteButton, sheetStyles as sheet } from "@/components/sheet/Sheet";
 import { formatLongDay, type DateKey } from "@/lib/dates";
-import { MAX_INGREDIENT_LENGTH, MAX_MEAL_LENGTH, type Meal, type MealInput } from "@/lib/meals";
+import {
+  MAX_INGREDIENT_LENGTH,
+  MAX_MEAL_LENGTH,
+  SLOT_LABEL,
+  type Meal,
+  type MealInput,
+  type MealSlot,
+} from "@/lib/meals";
 import { itemKey } from "@/lib/shopping";
 import styles from "./MealSheet.module.css";
 
 type Props = {
   date: DateKey;
+  slot: MealSlot;
   meal: Meal | null;
   onClose: () => void;
   onSave: (input: MealInput) => Promise<void>;
@@ -18,8 +26,14 @@ type Props = {
 
 const clean = (s: string) => s.trim().replace(/\s+/g, " ");
 
-/** Add / edit a day's dinner and its ingredients. */
-export default function MealSheet({ date, meal, onClose, onSave, onDelete }: Props) {
+const PLACEHOLDER: Record<MealSlot, string> = {
+  lunch: "e.g. Ham and salad wraps",
+  dinner: "e.g. Spaghetti bolognese",
+};
+
+/** Add / edit a day's lunch or dinner and its ingredients. */
+export default function MealSheet({ date, slot, meal, onClose, onSave, onDelete }: Props) {
+  const slotLabel = SLOT_LABEL[slot];
   const id = useId();
   const [name, setName] = useState(meal?.name ?? "");
   const [notes, setNotes] = useState(meal?.notes ?? "");
@@ -58,7 +72,7 @@ export default function MealSheet({ date, meal, onClose, onSave, onDelete }: Pro
   async function submit() {
     const cleanName = clean(name);
     if (!cleanName) {
-      setError("Give the dinner a name.");
+      setError(`Give the ${slot} a name.`);
       return;
     }
     setBusy("saving");
@@ -88,7 +102,7 @@ export default function MealSheet({ date, meal, onClose, onSave, onDelete }: Pro
 
   return (
     <Sheet
-      title={`Dinner · ${formatLongDay(date)}`}
+      title={`${slotLabel} · ${formatLongDay(date)}`}
       dirty={dirty}
       busy={busy !== null}
       saving={busy === "saving"}
@@ -96,12 +110,12 @@ export default function MealSheet({ date, meal, onClose, onSave, onDelete }: Pro
       onSubmit={submit}
     >
       <label className={sheet.field}>
-        <span className={sheet.label}>Dinner</span>
+        <span className={sheet.label}>{slotLabel}</span>
         <input
           className={sheet.titleInput}
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="e.g. Spaghetti bolognese"
+          placeholder={PLACEHOLDER[slot]}
           maxLength={MAX_MEAL_LENGTH}
           data-autofocus={!meal || undefined}
           autoComplete="off"
@@ -116,7 +130,7 @@ export default function MealSheet({ date, meal, onClose, onSave, onDelete }: Pro
           className={sheet.input}
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
-          placeholder="e.g. Out for dinner – nothing to buy"
+          placeholder="e.g. Eating out – nothing to buy"
           maxLength={200}
           autoComplete="off"
           autoCapitalize="sentences"
@@ -175,7 +189,7 @@ export default function MealSheet({ date, meal, onClose, onSave, onDelete }: Pro
         </p>
       )}
 
-      {meal && <DeleteButton label="Remove this dinner" busy={busy !== null} onDelete={remove} />}
+      {meal && <DeleteButton label={`Remove this ${slot}`} busy={busy !== null} onDelete={remove} />}
     </Sheet>
   );
 }

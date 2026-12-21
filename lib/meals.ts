@@ -8,10 +8,21 @@ export type MealIngredient = {
   position: number;
 };
 
-/** One dinner per day, with its (optional) ingredients in order. */
+export type MealSlot = "lunch" | "dinner";
+
+/** Lunch first: the order meals show in on a day card. */
+export const MEAL_SLOTS: MealSlot[] = ["lunch", "dinner"];
+
+export const SLOT_LABEL: Record<MealSlot, string> = { lunch: "Lunch", dinner: "Dinner" };
+
+/** Where a meal sits in the plan: one lunch and one dinner per day. */
+export const mealKey = (date: DateKey, slot: MealSlot) => `${date}|${slot}`;
+
+/** A day's lunch or dinner, with its (optional) ingredients in order. */
 export type Meal = {
   id: string;
   date: DateKey;
+  slot: MealSlot;
   name: string;
   notes: string | null;
   created_at: string;
@@ -28,7 +39,7 @@ export type MealInput = {
 export const MAX_MEAL_LENGTH = 120;
 export const MAX_INGREDIENT_LENGTH = 120;
 
-const MEAL_SELECT = "id,date,name,notes,created_at,updated_at,meal_ingredients(id,meal_id,name,position)";
+const MEAL_SELECT = "id,date,slot,name,notes,created_at,updated_at,meal_ingredients(id,meal_id,name,position)";
 
 type MealRow = Omit<Meal, "ingredients"> & { meal_ingredients: MealIngredient[] | null };
 
@@ -50,16 +61,17 @@ export async function fetchMealsInRange(supabase: SupabaseClient, from: DateKey,
   return ((data ?? []) as MealRow[]).map(toMeal);
 }
 
-/** Thrown when another device planned a dinner for the same day first. */
+/** Thrown when another device planned that day's lunch or dinner first. */
 export class MealTakenError extends Error {}
 
 /**
- * Create or update a day's dinner and replace its ingredient list.
+ * Create or update a day's lunch or dinner and replace its ingredient list.
  * Resolves with the saved meal as stored.
  */
 export async function saveMeal(
   supabase: SupabaseClient,
   date: DateKey,
+  slot: MealSlot,
   input: MealInput,
   id?: string,
 ): Promise<Meal> {
@@ -72,11 +84,11 @@ export async function saveMeal(
   } else {
     const { data, error } = await supabase
       .from("meals")
-      .insert({ date, name: input.name, notes: input.notes })
+      .insert({ date, slot, name: input.name, notes: input.notes })
       .select("id")
       .single();
     if (error) {
-      if (error.code === "23505") throw new MealTakenError("A dinner is already planned for that day.");
+      if (error.code === "23505") throw new MealTakenError(`That day's ${slot} is already planned.`);
       throw new Error(error.message);
     }
     mealId = (data as { id: string }).id;

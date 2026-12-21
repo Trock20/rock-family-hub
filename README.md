@@ -34,6 +34,8 @@ Then do the same with `supabase/migrations/0002_realtime_all.sql`, which turns o
 
 Then `supabase/migrations/0003_quick_add.sql`, which stores the Shopping screen's quick-add chips (starting with the usual staples) so options you add stay put on every device.
 
+Then `supabase/migrations/0004_meal_slots.sql`, which lets each day on the meal plan have a lunch as well as a dinner (existing meals become dinners).
+
 ### 3. The household login
 
 1. Supabase → **Authentication → Users → Add user → Create new user**. Enter the household email and a password, and tick **Auto Confirm User**.
