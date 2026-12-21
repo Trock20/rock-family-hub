@@ -38,6 +38,8 @@ Then `supabase/migrations/0004_meal_slots.sql`, which lets each day on the meal 
 
 Then `supabase/migrations/0005_tom_laura.sql`, which adds "Tom + Laura" to the people events and chores can be for.
 
+Then `supabase/migrations/0006_bill_paid.sql`, which lets Bills' "Mark paid" be undone exactly and keeps month-end bills on their day.
+
 ### 3. The household login
 
 1. Supabase → **Authentication → Users → Add user → Create new user**. Enter the household email and a password, and tick **Auto Confirm User**.

@@ -134,14 +134,15 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 8px;
+  gap: 6px;
 }
 
+/* Seven chips fit one line beside the date on a landscape iPad. */
 .legendChip {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 10px;
+  padding: 5px 8px;
   border-radius: var(--radius-pill);
   background: var(--p-soft);
   color: var(--p-text);

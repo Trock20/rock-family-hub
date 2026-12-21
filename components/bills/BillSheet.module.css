@@ -1,0 +1,56 @@
+/* Bill sheet: amount + date row and the repeat choices */
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+}
+
+.money {
+  position: relative;
+  display: block;
+}
+
+.dollar {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.amountInput {
+  padding-left: 32px;
+  font-variant-numeric: tabular-nums;
+}
+
+.repeats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.repeat {
+  height: 52px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--sub);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.repeat[aria-checked="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+}
+
+@media (max-width: 699px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
