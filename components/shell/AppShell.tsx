@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ComponentType } from "react";
+import AlertsBar from "@/components/alerts/AlertsBar";
 import {
   BillsIcon,
   ChoresIcon,
@@ -81,6 +82,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             </button>
           }
         />
+        <AlertsBar />
         <div className={styles.content}>{children}</div>
       </main>
 

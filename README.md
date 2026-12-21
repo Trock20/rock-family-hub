@@ -36,6 +36,8 @@ Then `supabase/migrations/0003_quick_add.sql`, which stores the Shopping screen'
 
 Then `supabase/migrations/0004_meal_slots.sql`, which lets each day on the meal plan have a lunch as well as a dinner (existing meals become dinners).
 
+Then `supabase/migrations/0005_tom_laura.sql`, which adds "Tom + Laura" to the people events and chores can be for.
+
 ### 3. The household login
 
 1. Supabase → **Authentication → Users → Add user → Create new user**. Enter the household email and a password, and tick **Auto Confirm User**.

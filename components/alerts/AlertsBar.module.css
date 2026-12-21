@@ -1,0 +1,98 @@
+/* Alerts strip under the header (design-reference.html) */
+
+.bar {
+  flex: none;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.bar::-webkit-scrollbar {
+  display: none;
+}
+
+.alert {
+  flex: none;
+  height: 44px;
+  padding: 0 2px 0 14px;
+  border-radius: 12px;
+  background: var(--p-soft);
+  color: var(--p-text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.alert[data-tone="danger"] {
+  --p-soft: var(--danger-soft);
+  --p-text: var(--danger);
+  --p-dot: var(--danger);
+}
+
+.alert[data-tone="warn"] {
+  --p-soft: var(--warn-soft);
+  --p-text: var(--warn);
+  --p-dot: var(--warn-dot);
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--p-dot);
+}
+
+.text {
+  margin-right: 4px;
+}
+
+.view {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 0 8px;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.view:hover {
+  color: inherit;
+}
+
+.dismiss {
+  width: var(--touch);
+  height: var(--touch);
+  flex: none;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  display: grid;
+  place-items: center;
+}
+
+.dismiss:active {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+@media (max-width: 699px) {
+  .bar {
+    margin: 0 -14px;
+    padding: 0 14px;
+  }
+
+  .alert {
+    font-size: 13px;
+  }
+}

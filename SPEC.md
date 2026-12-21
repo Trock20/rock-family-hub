@@ -15,6 +15,7 @@ Agreed 21 Dec 2026. Design mockup: https://claude.ai/artifact/U72e3DUnmCwnBZd6Y3
 | tom | Tom | #3E9E4F | #E2F3E4 | #22672F |
 | laura | Laura | #E04A6A | #FCE4EA | #A3203F |
 | zoe | Zoe | #E8B10C | #FDF3D1 | #7A5800 |
+| tom_laura | Tom + Laura | #0891B2 | #DDF3F8 | #0B6478 |
 | tom_zoe | Tom + Zoe | #8B5CC9 | #EFE6FA | #5B3596 |
 | laura_zoe | Laura + Zoe | #EE7A2F | #FDE9DA | #9A4510 |
 | family | Family | #2F6FD6 | #E1EBFB | #1E4FA3 |
@@ -38,4 +39,4 @@ Bins the night before, events within the next hour, bills due/overdue, chores le
 Bright, warm, clean. Background #F6F1E9, cards #FFFFFF, ink #2A2420, muted #6B6158, lines #EAE2D6. Font: Plus Jakarta Sans. Touch targets at least 44px. Dark mode toggle (manual for now). Week starts Monday. Locale en-AU, timezone Australia/Melbourne. Idle for a few minutes → back to Month; dims at night.
 
 ## Later (not v1)
-Kids' routines (Zoe at 3–4), phone notifications, Tom + Laura colour, automatic dark mode in the evening.
+Kids' routines (Zoe at 3–4), phone notifications, automatic dark mode in the evening.

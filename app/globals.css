@@ -34,6 +34,9 @@
   --zoe-dot: #e8b10c;
   --zoe-soft: #fdf3d1;
   --zoe-text: #7a5800;
+  --tom_laura-dot: #0891b2;
+  --tom_laura-soft: #ddf3f8;
+  --tom_laura-text: #0b6478;
   --tom_zoe-dot: #8b5cc9;
   --tom_zoe-soft: #efe6fa;
   --tom_zoe-text: #5b3596;
@@ -43,6 +46,11 @@
   --family-dot: #2f6fd6;
   --family-soft: #e1ebfb;
   --family-text: #1e4fa3;
+
+  /* Due soon (amber); overdue uses --danger */
+  --warn: #9a5b00;
+  --warn-dot: #d98a06;
+  --warn-soft: #fdf0d5;
 
   /* Shape and type */
   --radius-card: 22px;
@@ -77,12 +85,16 @@
   --laura-text: #f5a9ba;
   --zoe-soft: rgba(232, 177, 12, 0.24);
   --zoe-text: #f3d57a;
+  --tom_laura-soft: rgba(8, 145, 178, 0.3);
+  --tom_laura-text: #8fd9ec;
   --tom_zoe-soft: rgba(139, 92, 201, 0.3);
   --tom_zoe-text: #cdb4f0;
   --laura_zoe-soft: rgba(238, 122, 47, 0.26);
   --laura_zoe-text: #f7bc92;
   --family-soft: rgba(47, 111, 214, 0.28);
   --family-text: #a9c6f5;
+  --warn: #f6cd7d;
+  --warn-soft: rgba(217, 138, 6, 0.26);
 }
 
 /*
@@ -92,6 +104,7 @@
 [data-who="tom"] { --p-dot: var(--tom-dot); --p-soft: var(--tom-soft); --p-text: var(--tom-text); }
 [data-who="laura"] { --p-dot: var(--laura-dot); --p-soft: var(--laura-soft); --p-text: var(--laura-text); }
 [data-who="zoe"] { --p-dot: var(--zoe-dot); --p-soft: var(--zoe-soft); --p-text: var(--zoe-text); }
+[data-who="tom_laura"] { --p-dot: var(--tom_laura-dot); --p-soft: var(--tom_laura-soft); --p-text: var(--tom_laura-text); }
 [data-who="tom_zoe"] { --p-dot: var(--tom_zoe-dot); --p-soft: var(--tom_zoe-soft); --p-text: var(--tom_zoe-text); }
 [data-who="laura_zoe"] { --p-dot: var(--laura_zoe-dot); --p-soft: var(--laura_zoe-soft); --p-text: var(--laura_zoe-text); }
 [data-who="family"] { --p-dot: var(--family-dot); --p-soft: var(--family-soft); --p-text: var(--family-text); }
