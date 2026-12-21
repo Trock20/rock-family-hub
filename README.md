@@ -30,6 +30,8 @@ A legacy `anon` key works too. Never put the `service_role` or secret key in thi
 Supabase → **SQL Editor → New query**: paste all of `supabase/migrations/0001_init.sql` and click **Run**.
 This creates every v1 table, locks them to signed-in users (RLS) and turns on realtime for `events`. It is safe to run again.
 
+Then do the same with `supabase/migrations/0002_realtime_all.sql`, which turns on realtime for the shopping list, meals, chores and bills so every device updates live. Also safe to run again.
+
 ### 3. The household login
 
 1. Supabase → **Authentication → Users → Add user → Create new user**. Enter the household email and a password, and tick **Auto Confirm User**.

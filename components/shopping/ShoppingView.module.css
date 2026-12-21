@@ -1,0 +1,293 @@
+/* Shopping: list card + quick-add card (design-reference.html "Shopping") */
+
+.layout {
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: 20px;
+}
+
+/* ---------- List card ---------- */
+
+.listCard {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.listHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.title {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.count {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.addForm {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.addInput {
+  flex: 1;
+  min-width: 0;
+  height: 52px;
+  padding: 0 16px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--sub);
+  color: var(--ink);
+  font-size: 16px;
+}
+
+.addInput::placeholder {
+  color: var(--muted);
+}
+
+.addButton {
+  height: 52px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.addButton:active {
+  background: var(--accent-hover);
+}
+
+.error {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0 -20px -20px;
+  padding: 0 20px 20px;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 50px;
+  border-bottom: 1px solid var(--line);
+}
+
+.row[data-flash] {
+  animation: flash 1.4s ease-out;
+}
+
+@keyframes flash {
+  0%,
+  40% {
+    background: rgba(15, 118, 110, 0.16);
+  }
+  100% {
+    background: transparent;
+  }
+}
+
+.tick {
+  width: var(--touch);
+  height: var(--touch);
+  flex: none;
+  margin-left: -8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: grid;
+  place-items: center;
+}
+
+.circle {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid var(--ring);
+  display: grid;
+  place-items: center;
+  color: #fff;
+}
+
+.tick:active .circle {
+  background: var(--line);
+}
+
+.gotRow .circle {
+  border: 0;
+  background: var(--accent);
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  font-size: 17px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  padding: 8px 0;
+}
+
+.gotRow {
+  min-height: 46px;
+  border-bottom: 0;
+}
+
+.gotRow .name {
+  font-size: 16px;
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.empty {
+  padding: 14px 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.gotHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.gotLabel {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.clear {
+  height: var(--touch);
+  padding: 0 12px;
+  margin-right: -12px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+/* ---------- Quick add ---------- */
+
+.quickCard {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.quickTitle {
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  height: 48px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line);
+  background: var(--sub);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chip:active {
+  background: var(--line);
+}
+
+.chip[data-on] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--surface);
+}
+
+.note {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* ---------- Narrower screens: quick add moves under the list ---------- */
+
+@media (max-width: 999px) {
+  .layout {
+    height: auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .listCard {
+    height: auto;
+  }
+
+  .scroll {
+    overflow: visible;
+  }
+}
+
+@media (max-width: 699px) {
+  .card {
+    padding: 16px;
+  }
+
+  .scroll {
+    margin: 0 -16px -16px;
+    padding: 0 16px 16px;
+  }
+
+  .addButton {
+    padding: 0 18px;
+  }
+}
