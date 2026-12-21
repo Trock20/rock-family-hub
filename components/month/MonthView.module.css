@@ -1,0 +1,359 @@
+/* Month view: calendar card + selected-day panel (design-reference.html) */
+
+.layout {
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 16px;
+}
+
+/* ---------- Calendar card ---------- */
+
+.calendar {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  min-width: 0;
+}
+
+.calHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.monthTitle {
+  font-size: 22px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.navButtons {
+  display: flex;
+  gap: 8px;
+}
+
+.iconButton,
+.todayButton {
+  height: var(--touch);
+  border-radius: var(--radius-control);
+  border: 1px solid var(--line);
+  background: var(--sub);
+  color: var(--ink);
+}
+
+.iconButton {
+  width: var(--touch);
+  display: grid;
+  place-items: center;
+}
+
+.todayButton {
+  padding: 0 14px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.iconButton:active,
+.todayButton:active {
+  background: var(--line);
+}
+
+.error {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.loading {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.dows {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.dows > div {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding-left: 6px;
+}
+
+.grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: repeat(var(--weeks, 5), minmax(0, 1fr));
+  gap: 6px;
+}
+
+.cell {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  text-align: left;
+  padding: 5px;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  background: transparent;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cell[data-in-month] {
+  background: var(--sub);
+}
+
+.cell[aria-pressed="true"] {
+  border-color: var(--ink);
+}
+
+.num {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.cell[data-in-month] .num {
+  color: var(--ink);
+}
+
+.cell[data-today] .num {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.pill {
+  display: block;
+  flex: none;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--p-soft);
+  color: var(--p-text);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.more {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+  padding-left: 4px;
+  white-space: nowrap;
+}
+
+/* ---------- Selected-day panel ---------- */
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+.eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.panelTitle {
+  margin-bottom: 4px;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.eventList {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.empty {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.eventCard {
+  flex: none;
+  width: 100%;
+  min-height: var(--touch);
+  border: 0;
+  text-align: left;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--p-soft);
+  color: var(--p-text);
+  display: flex;
+  flex-direction: column;
+}
+
+.eventCard:active {
+  filter: brightness(0.96);
+}
+
+.eventMeta {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.eventTitle {
+  margin-top: 2px;
+  font-size: 16px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.addButton {
+  height: 52px;
+  flex: none;
+  border: 0;
+  border-radius: 14px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.addButton:active {
+  background: var(--accent-hover);
+}
+
+/* ---------- Narrower tablets: panel moves under the calendar ---------- */
+
+@media (max-width: 999px) {
+  .layout {
+    height: auto;
+    min-height: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(480px, 1fr) auto;
+  }
+
+  .panel {
+    min-height: 220px;
+  }
+}
+
+/* ---------- Phones: compact grid, colour bars instead of text pills ---------- */
+
+@media (max-width: 699px) {
+  .layout {
+    grid-template-rows: auto auto;
+    gap: 12px;
+  }
+
+  .calendar {
+    padding: 12px 10px;
+  }
+
+  .monthTitle {
+    font-size: 19px;
+  }
+
+  .navButtons {
+    gap: 6px;
+  }
+
+  .todayButton {
+    padding: 0 12px;
+  }
+
+  .dows,
+  .grid {
+    gap: 4px;
+  }
+
+  .dows > div {
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    padding-left: 3px;
+  }
+
+  .grid {
+    flex: none;
+    grid-template-rows: none;
+    grid-auto-rows: 64px;
+  }
+
+  .cell {
+    padding: 3px;
+    border-radius: 10px;
+    gap: 3px;
+  }
+
+  .num {
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+  }
+
+  .pill {
+    height: 6px;
+    padding: 0;
+    border-radius: 3px;
+    font-size: 0;
+    background: var(--p-dot);
+  }
+
+  .more {
+    font-size: 10.5px;
+    padding-left: 2px;
+    line-height: 1;
+  }
+
+  .moreWord {
+    display: none;
+  }
+
+  .panel {
+    padding: 16px;
+    min-height: 0;
+  }
+
+  .eventList {
+    overflow: visible;
+  }
+}

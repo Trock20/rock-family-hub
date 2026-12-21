@@ -1,0 +1,320 @@
+/* ---------- Shell: icon rail + main column (iPad), tab bar (phones) ---------- */
+
+.shell {
+  display: flex;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.rail {
+  width: var(--rail-width);
+  flex: none;
+  padding: 20px 12px;
+  padding-left: max(12px, env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.logo {
+  height: 52px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  margin-bottom: 8px;
+  color: #fff;
+}
+
+.logoMark {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--accent);
+  display: grid;
+  place-items: center;
+}
+
+.railItem,
+.themeButton {
+  height: 68px;
+  flex: none;
+  border: 0;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--muted);
+  background: transparent;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.railItem:hover {
+  color: var(--ink);
+}
+
+.railItem[aria-current="page"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.spacer {
+  flex: 1;
+  min-height: 12px;
+}
+
+.themeButton {
+  height: 64px;
+  background: var(--sub);
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  padding: 20px 24px;
+  padding-right: max(24px, env(safe-area-inset-right));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
+}
+
+/* ---------- Header: screen title + date, colour key, clock ---------- */
+
+.header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "heading legend clock";
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.heading {
+  grid-area: heading;
+  min-width: 0;
+}
+
+.eyebrow {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  min-height: 1.3em;
+}
+
+.date {
+  margin-top: 2px;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.legend {
+  grid-area: legend;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.legendChip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--p-soft);
+  color: var(--p-text);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--p-dot);
+  flex: none;
+}
+
+.clockWrap {
+  grid-area: clock;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.clock {
+  margin-left: 4px;
+  font-size: 30px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.clockPlaceholder {
+  visibility: hidden;
+}
+
+.period {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.themeButtonCompact {
+  display: none;
+}
+
+/* ---------- Narrower tablets: colour key gets its own row ---------- */
+
+@media (max-width: 999px) {
+  .header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "heading clock"
+      "legend legend";
+  }
+
+  .legend {
+    justify-content: flex-start;
+  }
+}
+
+/* ---------- Phones: no rail, bottom tab bar, page scrolls ---------- */
+
+.tabbar {
+  display: none;
+}
+
+@media (max-width: 699px) {
+  .shell {
+    display: block;
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  .rail {
+    display: none;
+  }
+
+  .main {
+    overflow: visible;
+    padding: max(14px, env(safe-area-inset-top)) 14px
+      calc(var(--tabbar-height) + env(safe-area-inset-bottom) + 18px);
+    gap: 12px;
+  }
+
+  .eyebrow {
+    font-size: 12px;
+  }
+
+  .date {
+    font-size: 24px;
+    white-space: normal;
+  }
+
+  .clock {
+    font-size: 24px;
+  }
+
+  .period {
+    font-size: 13px;
+  }
+
+  .legend {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 -14px;
+    padding: 0 14px;
+  }
+
+  .legendChip {
+    font-size: 12px;
+  }
+
+  .themeButtonCompact {
+    display: grid;
+    place-items: center;
+    width: var(--touch);
+    height: var(--touch);
+    border-radius: var(--radius-control);
+    border: 1px solid var(--line);
+    background: var(--sub);
+    color: var(--muted);
+  }
+
+  .tabbar {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    height: calc(var(--tabbar-height) + env(safe-area-inset-bottom));
+    padding: 0 max(4px, env(safe-area-inset-left)) env(safe-area-inset-bottom)
+      max(4px, env(safe-area-inset-right));
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+  }
+
+  .tab {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+
+  .tab svg {
+    width: 44px;
+    height: 28px;
+    padding: 3px 0;
+    border-radius: 999px;
+  }
+
+  .tab[aria-current="page"] {
+    color: var(--ink);
+  }
+
+  .tab[aria-current="page"] svg {
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  .tabLabel {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

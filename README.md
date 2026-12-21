@@ -1,0 +1,90 @@
+# Rock Family Hub
+
+Family calendar and hub for the kitchen iPad (landscape) and our phones.
+See [SPEC.md](SPEC.md) for features, people and colours, and `design-reference.html` for the approved look.
+
+**Stage 1 (this build):** foundation + Month view. The other screens are "coming soon" placeholders.
+
+## Stack
+
+- Next.js 16 (App Router, TypeScript), plain CSS: CSS modules plus global tokens in `app/globals.css`
+- Supabase: Postgres, Auth (one shared household login), Realtime
+- Plus Jakarta Sans via `next/font`
+- Dates use en-AU and Australia/Melbourne (`lib/dates.ts`)
+
+## First-time setup
+
+### 1. Supabase keys
+
+Copy the values from Supabase → **Project Settings → API Keys** into `.env.local`:
+
+```
+NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+```
+
+A legacy `anon` key works too. Never put the `service_role` or secret key in this app.
+
+### 2. Database
+
+Supabase → **SQL Editor → New query**: paste all of `supabase/migrations/0001_init.sql` and click **Run**.
+This creates every v1 table, locks them to signed-in users (RLS) and turns on realtime for `events`. It is safe to run again.
+
+### 3. The household login
+
+1. Supabase → **Authentication → Users → Add user → Create new user**. Enter the household email and a password, and tick **Auto Confirm User**.
+2. Supabase → **Authentication → Sign In / Providers**: turn **off** "Allow new users to sign up". Leave the Email provider on (that is what the login uses).
+3. Leave session time-box and inactivity timeout off (Authentication → Sessions) so the iPad stays signed in.
+
+To sign a device out, open `/signout` (it is deliberately not in the menu).
+
+### 4. Run it
+
+```
+npm install
+npm run dev
+```
+
+Open http://localhost:3000.
+
+To try it on the iPad over home Wi-Fi, run `npm run dev:lan` and open `http://<this-PC's-IP>:3000` on the iPad.
+If the page loads but nothing works, add that address to `allowedDevOrigins` in `next.config.ts`.
+
+## Add to the iPad Home Screen
+
+On the deployed (https) site in Safari: **Share → Add to Home Screen**. It opens full screen as "Rock Family Hub".
+Sign in once inside the Home Screen app: it keeps its own sign-in, separate from Safari.
+
+## Useful scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Dev server on localhost:3000 |
+| `npm run dev:lan` | Dev server reachable from other devices on the network |
+| `npm run build` | Production build |
+| `npm run lint` | ESLint |
+| `npm run icons` | Re-render the placeholder app icons in `public/` |
+
+## Layout
+
+```
+app/
+  layout.tsx            fonts, metadata, theme bootstrap
+  globals.css           design tokens (colours, people, radii)
+  manifest.ts           PWA manifest
+  login/                sign-in page + server action
+  auth/signout/         POST route that signs out
+  (hub)/                everything behind the login, wrapped in the app shell
+    page.tsx            Month (home)
+    today|week|...      coming-soon placeholders
+components/
+  shell/                icon rail, header (date, colour key, clock), phone tab bar
+  month/                month grid, selected-day panel, event sheet
+lib/
+  dates.ts              Melbourne date helpers
+  events.ts             event types + queries
+  people.ts             who keys and labels
+  supabase/             browser, server and proxy clients
+proxy.ts                refreshes the session; sends signed-out visitors to /login
+supabase/migrations/    SQL to run in the Supabase SQL editor
+```

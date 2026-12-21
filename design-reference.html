@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<title>Family Hub – iPad</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button,input{font-family:inherit}
+a{color:#0F766E}a:hover{color:#0D9488}
+</style>
+</helmet>
+<div style="width: 1180px; height: 820px; display: flex; background: {{t.bg}}; color: {{t.ink}}; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; overflow: hidden; box-sizing: border-box">
+
+<nav aria-label="Sections" style="width: 104px; flex: none; box-sizing: border-box; padding: 20px 12px; display: flex; flex-direction: column; gap: 6px; background: {{t.surface}}; border-right: 1px solid {{t.line}}">
+<div style="height: 52px; display: grid; place-items: center; margin-bottom: 8px">
+<div style="width: 44px; height: 44px; border-radius: 14px; background: #0F766E; display: grid; place-items: center">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>
+</div>
+</div>
+<button onClick="{{nav.today.go}}" style="height: 68px; border: 0; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; font-size: 12px; font-weight: 700; cursor: pointer; background: {{nav.today.bg}}; color: {{nav.today.fg}}">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>Today</button>
+<button onClick="{{nav.week.go}}" style="height: 68px; border: 0; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; font-size: 12px; font-weight: 700; cursor: pointer; background: {{nav.week.bg}}; color: {{nav.week.fg}}">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Week</button>
+<button onClick="{{nav.month.go}}" style="height: 68px; border: 0; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; font-size: 12px; font-weight: 700; cursor: pointer; background: {{nav.month.bg}}; color: {{nav.month.fg}}">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4M7.5 14h.01M12 14h.01M16.5 14h.01M7.5 17.5h.01M12 17.5h.01"></path></svg>Month</button>
+<button onClick="{{nav.shopping.go}}" style="height: 68px; border: 0; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; font-size: 12px; font-weight: 700; cursor: pointer; background: {{nav.shopping.bg}}; color: {{nav.shopping.fg}}">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"></circle><circle cx="18" cy="20" r="1.5"></circle><path d="M2 3h3l2.4 12h11.2l2.2-8.5H6.2"></path></svg>Shopping</button>
+<button onClick="{{nav.meals.go}}" style="height: 68px; border: 0; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; font-size: 12px; font-weight: 700; cursor: pointer; background: {{nav.meals.bg}}; color: {{nav.meals.fg}}">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M18 21V3c-2.5 1.5-4 4-4 8h4"></path></svg>Meals</button>
+<button onClick="{{nav.chores.go}}" style="height: 68px; border: 0; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; font-size: 12px; font-weight: 700; cursor: pointer; background: {{nav.chores.bg}}; color: {{nav.chores.fg}}">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"></rect><path d="M8 12l3 3 5-6"></path></svg>Chores</button>
+<button onClick="{{nav.bills.go}}" style="height: 68px; border: 0; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; font-size: 12px; font-weight: 700; cursor: pointer; background: {{nav.bills.bg}}; color: {{nav.bills.fg}}">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3"></path></svg>Bills</button>
+<div style="flex: 1"></div>
+<button onClick="{{toggleDark}}" style="height: 64px; border: 0; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; font-size: 12px; font-weight: 700; cursor: pointer; background: {{t.sub}}; color: {{t.muted}}">
+<sc-if value="{{dark}}" hint-placeholder-val="{{false}}">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2"></path></svg>
+</sc-if>
+<sc-if value="{{light}}" hint-placeholder-val="{{true}}">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg>
+</sc-if>
+{{themeLabel}}</button>
+</nav>
+
+<main style="flex: 1; min-width: 0; box-sizing: border-box; padding: 20px 24px; display: flex; flex-direction: column; gap: 14px">
+<header style="display: flex; align-items: center; justify-content: space-between; gap: 16px">
+<div>
+<div style="font-size: 13px; font-weight: 700; color: {{t.muted}}; letter-spacing: 0.06em; text-transform: uppercase">{{screenTitle}}</div>
+<h1 style="margin: 2px 0 0; font-size: 30px; font-weight: 800; letter-spacing: -0.02em">Monday 21 December</h1>
+</div>
+<div style="display: flex; align-items: center; gap: 8px">
+<sc-for list="{{people}}" as="p" hint-placeholder-count="3">
+<span style="display: flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: {{p.soft}}; color: {{p.text}}; font-size: 12.5px; font-weight: 700; white-space: nowrap"><span style="width: 8px; height: 8px; border-radius: 50%; background: {{p.dot}}"></span>{{p.name}}</span>
+</sc-for>
+<div style="font-size: 30px; font-weight: 800; margin-left: 12px; font-variant-numeric: tabular-nums">2:30<span style="font-size: 15px; font-weight: 600; color: {{t.muted}}"> pm</span></div>
+</div>
+</header>
+
+<sc-if value="{{hasAlerts}}" hint-placeholder-val="{{true}}">
+<div role="status" style="display: flex; gap: 10px; flex-wrap: wrap">
+<sc-for list="{{alerts}}" as="a" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 2px; padding: 0 2px 0 14px; border-radius: 14px; background: {{a.p.soft}}; color: {{a.p.text}}">
+<span style="width: 8px; height: 8px; border-radius: 50%; background: {{a.p.dot}}"></span>
+<span style="font-size: 14px; font-weight: 700; margin-left: 8px">{{a.text}}</span>
+<button onClick="{{a.go}}" style="height: 44px; padding: 0 10px; border: 0; background: transparent; color: inherit; font-size: 13px; font-weight: 700; text-decoration: underline; cursor: pointer">View</button>
+<button onClick="{{a.dismiss}}" aria-label="Dismiss alert" style="width: 44px; height: 44px; border: 0; background: transparent; color: inherit; display: grid; place-items: center; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<section style="flex: 1; min-height: 0">
+
+<sc-if value="{{show.today}}" hint-placeholder-val="{{true}}">
+<div style="height: 100%; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px">
+<div style="background: {{t.surface}}; border: 1px solid {{t.line}}; border-radius: 22px; padding: 20px; display: flex; flex-direction: column; gap: 12px; overflow: auto; min-height: 0">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<h2 style="margin: 0; font-size: 20px; font-weight: 800">Today's plan</h2>
+<button style="height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid {{t.line}}; background: {{t.sub}}; color: {{t.ink}}; font-size: 14px; font-weight: 700; cursor: pointer">+ Add event</button>
+</div>
+<sc-for list="{{todayEvents}}" as="ev" hint-placeholder-count="4">
+<div style="display: flex; gap: 14px">
+<div style="width: 70px; flex: none; padding-top: 14px; font-size: 14px; font-weight: 700; color: {{t.muted}}; font-variant-numeric: tabular-nums">{{ev.time}}</div>
+<div style="flex: 1; padding: 12px 16px; border-radius: 14px; background: {{ev.p.soft}}; color: {{ev.p.text}}">
+<div style="font-size: 17px; font-weight: 700">{{ev.title}}</div>
+<div style="font-size: 13px; font-weight: 600; margin-top: 2px">{{ev.p.name}}</div>
+</div>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 16px; min-height: 0; overflow: auto">
+<div style="background: {{t.surface}}; border: 1px solid {{t.line}}; border-radius: 22px; padding: 18px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<div>
+<div style="font-size: 12px; font-weight: 700; color: {{t.muted}}; letter-spacing: 0.06em; text-transform: uppercase">Tonight's dinner</div>
+<div style="font-size: 22px; font-weight: 800; margin-top: 4px">{{tonight}}</div>
+</div>
+<button onClick="{{nav.meals.go}}" style="height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid {{t.line}}; background: {{t.sub}}; color: {{t.ink}}; font-size: 14px; font-weight: 700; cursor: pointer">Meal plan</button>
+</div>
+<div style="background: {{t.surface}}; border: 1px solid {{t.line}}; border-radius: 22px; padding: 16px 20px 10px">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-size: 18px; font-weight: 800">Chores today</h2>
+<span style="font-size: 13px; font-weight: 700; color: {{t.muted}}">{{todayChoreCount}}</span>
+</div>
+<sc-for list="{{todayChores}}" as="c" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 6px; min-height: 52px">
+<button onClick="{{c.toggle}}" aria-label="Tick off {{c.title}}" style="width: 44px; height: 44px; flex: none; border: 0; padding: 0; margin-left: -8px; background: transparent; display: grid; place-items: center; cursor: pointer"><span style="width: 26px; height: 26px; box-sizing: border-box; border-radius: 50%; border: 2px solid {{c.ring}}; background: {{c.fill}}; display: grid; place-items: center"><sc-if value="{{c.done}}" hint-placeholder-val="{{false}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if></span></button>
+<div style="flex: 1; min-width: 0; font-size: 15px; font-weight: 700; text-decoration: {{c.deco}}; color: {{c.tc}}">{{c.title}}</div>
+<span style="padding: 4px 10px; border-radius: 999px; background: {{c.p.soft}}; color: {{c.p.text}}; font-size: 12px; font-weight: 700">{{c.p.name}}</span>
+</div>
+</sc-for>
+</div>
+<div style="background: {{t.surface}}; border: 1px solid {{t.line}}; border-radius: 22px; padding: 16px 20px">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<h2 style="margin: 0; font-size: 18px; font-weight: 800">Bills due soon</h2>
+<button onClick="{{nav.bills.go}}" style="height: 44px; padding: 0 12px; border: 0; background: transparent; color: {{t.ink}}; font-size: 13px; font-weight: 700; text-decoration: underline; cursor: pointer">All bills</button>
+</div>
+<sc-if value="{{noBillsSoon}}" hint-placeholder-val="{{false}}"><div style="font-size: 14px; color: {{t.muted}}; padding: 6px 0">Nothing due this week.</div></sc-if>
+<sc-for list="{{billsSoon}}" as="b" hint-placeholder-count="2">
+<div style="display: flex; align-items: center; gap: 10px; min-height: 44px">
+<div style="flex: 1; font-size: 15px; font-weight: 700">{{b.name}}</div>
+<span style="padding: 4px 10px; border-radius: 999px; background: {{b.tone.soft}}; color: {{b.tone.text}}; font-size: 12px; font-weight: 700">{{b.label}}</span>
+<div style="width: 84px; text-align: right; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums">{{b.amt}}</div>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{show.week}}" hint-placeholder-val="{{false}}">
+<div style="height: 100%; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{days}}" as="d" hint-placeholder-count="7">
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 12px 10px; border-radius: 18px; background: {{d.bg}}; border: 2px solid {{d.border}}; min-height: 0; overflow: auto">
+<div style="text-align: center; padding-bottom: 4px">
+<div style="font-size: 12px; font-weight: 700; color: {{t.muted}}; text-transform: uppercase; letter-spacing: 0.06em">{{d.dow}}</div>
+<div style="font-size: 26px; font-weight: 800">{{d.num}}</div>
+</div>
+<sc-for list="{{d.events}}" as="ev" hint-placeholder-count="2">
+<div style="padding: 8px 10px; border-radius: 12px; background: {{ev.p.soft}}; color: {{ev.p.text}}">
+<div style="font-size: 12px; font-weight: 700">{{ev.time}}</div>
+<div style="font-size: 14px; font-weight: 700; line-height: 1.25">{{ev.title}}</div>
+</div>
+</sc-for>
+<div style="flex: 1"></div>
+<button aria-label="Add event on {{d.dow}} {{d.num}}" style="height: 44px; flex: none; border-radius: 12px; border: 1.5px dashed {{t.ring}}; background: transparent; color: {{t.muted}}; font-size: 20px; font-weight: 600; cursor: pointer">+</button>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{show.month}}" hint-placeholder-val="{{false}}">
+<div style="height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 16px">
+<div style="background: {{t.surface}}; border: 1px solid {{t.line}}; border-radius: 22px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; min-height: 0">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<h2 style="margin: 0; font-size: 22px; font-weight: 800">{{monthLabel}}</h2>
+<div style="display: flex; gap: 8px">
+<button onClick="{{prevMonth}}" aria-label="Previous month" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid {{t.line}}; background: {{t.sub}}; color: {{t.ink}}; display: grid; place-items: center; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+<button onClick="{{thisMonth}}" style="height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid {{t.line}}; background: {{t.sub}}; color: {{t.ink}}; font-size: 14px; font-weight: 700; cursor: pointer">Today</button>
+<button onClick="{{nextMonth}}" aria-label="Next month" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid {{t.line}}; background: {{t.sub}}; color: {{t.ink}}; display: grid; place-items: center; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{dows}}" as="w" hint-placeholder-count="7">
+<div style="font-size: 12px; font-weight: 700; color: {{t.muted}}; text-transform: uppercase; letter-spacing: 0.06em; padding-left: 6px">{{w.n}}</div>
+</sc-for>
+</div>
+<div style="flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: {{monthRows}}; gap: 6px">
+<sc-for list="{{cells}}" as="c" hint-placeholder-count="35">
+<button onClick="{{c.pick}}" aria-label="{{c.aria}}" style="min-width: 0; min-height: 0; overflow: hidden; text-align: left; padding: 5px; border-radius: 12px; border: 2px solid {{c.border}}; background: {{c.bg}}; color: {{t.ink}}; display: flex; flex-direction: column; gap: 3px; cursor: pointer">
+<span style="width: 26px; height: 26px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 800; background: {{c.numBg}}; color: {{c.numFg}}">{{c.num}}</span>
+<sc-for list="{{c.shown}}" as="ev" hint-placeholder-count="1">
+<span style="display: block; padding: 2px 6px; border-radius: 6px; background: {{ev.p.soft}}; color: {{ev.p.text}}; font-size: 11.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ev.title}}</span>
+</sc-for>
+<sc-if value="{{c.hasMore}}" hint-placeholder-val="{{false}}"><span style="font-size: 11.5px; font-weight: 700; color: {{t.muted}}; padding-left: 4px">{{c.more}}</span></sc-if>
+</button>
+</sc-for>
+</div>
+</div>
+<div style="background: {{t.surface}}; border: 1px solid {{t.line}}; border-radius: 22px; padding: 20px; display: flex; flex-direction: column; gap: 10px; overflow: auto; min-height: 0">
+<div style="font-size: 12px; font-weight: 700; color: {{t.muted}}; letter-spacing: 0.06em; text-transform: uppercase">Selected day</div>
+<h2 style="margin: 0 0 4px; font-size: 20px; font-weight: 800; line-height: 1.25">{{selLabel}}</h2>
+<sc-if value="{{selEmpty}}" hint-placeholder-val="{{false}}"><div style="font-size: 14px; color: {{t.muted}}">Nothing planned yet.</div></sc-if>
+<sc-for list="{{selEvents}}" as="ev" hint-placeholder-count="3">
+<div style="padding: 10px 14px; border-radius: 14px; background: {{ev.p.soft}}; color: {{ev.p.text}}">
+<div style="font-size: 12px; font-weight: 700">{{ev.time}} · {{ev.p.name}}</div>
+<div style="font-size: 16px; font-weight: 700; margin-top: 2px">{{ev.title}}</div>
+</div>
+</sc-for>
+<div style="flex: 1"></div>
+<button style="height: 52px; flex: none; border: 0; border-radius: 14px; background: #0F766E; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer">+ Add event this day</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{show.shopping}}" hint-placeholder-val="{{false}}">
+<div style="height: 100%; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px">
+<div style="background: {{t.surface}}; border: 1px solid {{t.line}}; border-radius: 22px; padding: 20px; display: flex; flex-direction: column; gap: 10px; overflow: auto; min-height: 0">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-size: 20px; font-weight: 800">Shopping list</h2>
+<span style="font-size: 14px; font-weight: 700; color: {{t.muted}}">{{toBuyCount}}</span>
+</div>
+<div style="display: flex; gap: 10px; margin-bottom: 4px">
+<label for="add-item" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Add an item</label>
+<input id="add-item" value="{{draft}}" onChange="{{onDraft}}" onKeyDown="{{onKey}}" placeholder="Add an item…" style="flex: 1; min-width: 0; height: 52px; box-sizing: border-box; padding: 0 16px; border-radius: 14px; border: 1px solid {{t.line}}; background: {{t.sub}}; color: {{t.ink}}; font-size: 16px">
+<button onClick="{{addDraft}}" style="height: 52px; padding: 0 24px; border: 0; border-radius: 14px; background: #0F766E; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer">Add</button>
+</div>
+<sc-for list="{{toBuy}}" as="i" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 6px; min-height: 50px; border-bottom: 1px solid {{t.line}}">
+<button onClick="{{i.toggle}}" aria-label="Got {{i.name}}" style="width: 44px; height: 44px; flex: none; border: 0; padding: 0; margin-left: -8px; background: transparent; display: grid; place-items: center; cursor: pointer"><span style="width: 26px; height: 26px; box-sizing: border-box; border-radius: 50%; border: 2px solid {{t.ring}}"></span></button>
+<div style="flex: 1; font-size: 17px; font-weight: 600">{{i.name}}</div>
+</div>
+</sc-for>
+<sc-if value="{{hasGot}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px">
+<span style="font-size: 13px; font-weight: 700; color: {{t.muted}}; text-transform: uppercase; letter-spacing: 0.06em">Got it · {{gotCount}}</span>
+<button onClick="{{clearGot}}" style="height: 44px; padding: 0 12px; border: 0; background: transparent; color: {{t.ink}}; font-size: 13px; font-weight: 700; text-decoration: underline; cursor: pointer">Clear</button>
+</div>
+<sc-for list="{{got}}" as="i" hint-placeholder-count="2">
+<div style="display: flex; align-items: center; gap: 6px; min-height: 46px">
+<button onClick="{{i.toggle}}" aria-label="Put {{i.name}} back on the list" style="width: 44px; height: 44px; flex: none; border: 0; padding: 0; margin-left: -8px; background: transparent; display: grid; place-items: center; cursor: pointer"><span style="width: 26px; height: 26px; border-radius: 50%; background: #0F766E; display: grid; place-items: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></button>
+<div style="flex: 1; font-size: 16px; font-weight: 600; color: {{t.muted}}; text-decoration: line-through">{{i.name}}</div>
+</div>
+</sc-for>
+</sc-if>
+</div>
+<div style="background: {{t.surface}}; border: 1px solid {{t.line}}; border-radius: 22px; padding: 20px; display: flex; flex-direction: column; gap: 14px; align-self: start">
+<h2 style="margin: 0; font-size: 18px; font-weight: 800">Quick add</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{quick}}" as="q" hint-placeholder-count="6">
+<button onClick="{{q.add}}" style="height: 48px; padding: 0 16px; border-radius: 999px; border: 1px solid {{t.line}}; background: {{t.sub}}; color: {{t.ink}}; font-size: 15px; font-weight: 600; cursor: pointer">+ {{q.name}}</button>
+</sc-for>
+</div>
+<p style="margin: 4px 0 0; font-size: 14px; line-height: 1.5; color: {{t.muted}}">Ingredients picked on the Meals screen land here too. The same list opens on both your phones.</p>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{show.meals}}" hint-placeholder-val="{{false}}">
+<div style="height: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 14px">
+<sc-for list="{{meals}}" as="m" hint-placeholder-count="7">
+<div style="background: {{t.surface}}; border: 2px solid {{m.border}}; border-radius: 20px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; overflow: auto; min-height: 0">
+<div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: {{t.muted}}"><span>{{m.day}}</span><span>{{m.date}}</span></div>
+<div style="font-size: 18px; font-weight: 800; line-height: 1.2">{{m.name}}</div>
+<sc-if value="{{m.hasIng}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{m.ing}}" as="g" hint-placeholder-count="4">
+<button onClick="{{g.toggle}}" aria-pressed="{{g.pressed}}" style="min-height: 40px; padding: 6px 12px; border-radius: 999px; border: 1px solid {{g.border}}; background: {{g.bg}}; color: {{g.fg}}; font-size: 13px; font-weight: 600; cursor: pointer">{{g.name}}</button>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{m.noIng}}" hint-placeholder-val="{{false}}"><div style="font-size: 14px; color: {{t.muted}}">{{m.note}}</div></sc-if>
+</div>
+</sc-for>
+<div style="background: {{t.ink}}; color: {{t.bg}}; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em">Selected</div>
+<div style="font-size: 40px; font-weight: 800; line-height: 1">{{selCount}}</div>
+<div style="font-size: 14px; line-height: 1.45">Tap ingredients on any day, then send them to the shopping list.</div>
+<div style="flex: 1"></div>
+<button onClick="{{addSelected}}" style="height: 52px; border: 0; border-radius: 14px; background: {{t.bg}}; color: {{t.ink}}; font-size: 15px; font-weight: 800; cursor: pointer">Add to shopping list</button>
+<div style="font-size: 13px; font-weight: 600; min-height: 18px">{{toast}}</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{show.chores}}" hint-placeholder-val="{{false}}">
+<div style="height: 100%; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 16px">
+<div style="background: {{t.surface}}; border: 1px solid {{t.line}}; border-radius: 22px; padding: 20px; display: flex; flex-direction: column; gap: 2px; overflow: auto; min-height: 0">
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px">
+<div><h2 style="margin: 0; font-size: 20px; font-weight: 800">Scheduled</h2><div style="font-size: 13px; color: {{t.muted}}; margin-top: 2px">Repeat by themselves and reset when due</div></div>
+<button style="height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid {{t.line}}; background: {{t.sub}}; color: {{t.ink}}; font-size: 14px; font-weight: 700; cursor: pointer">+ New</button>
+</div>
+<sc-for list="{{sched}}" as="c" hint-placeholder-count="5">
+<div style="display: flex; align-items: center; gap: 8px; min-height: 60px; border-top: 1px solid {{t.line}}">
+<button onClick="{{c.toggle}}" aria-label="Tick off {{c.title}}" style="width: 44px; height: 44px; flex: none; border: 0; padding: 0; margin-left: -8px; background: transparent; display: grid; place-items: center; cursor: pointer"><span style="width: 26px; height: 26px; box-sizing: border-box; border-radius: 50%; border: 2px solid {{c.ring}}; background: {{c.fill}}; display: grid; place-items: center"><sc-if value="{{c.done}}" hint-placeholder-val="{{false}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if></span></button>
+<div style="flex: 1; min-width: 0"><div style="font-size: 16px; font-weight: 700; text-decoration: {{c.deco}}; color: {{c.tc}}">{{c.title}}</div><div style="font-size: 13px; color: {{t.muted}}; margin-top: 1px">{{c.meta}}</div></div>
+<span style="padding: 4px 10px; border-radius: 999px; background: {{c.p.soft}}; color: {{c.p.text}}; font-size: 12px; font-weight: 700">{{c.p.name}}</span>
+</div>
+</sc-for>
+</div>
+<div style="background: {{t.surface}}; border: 1px solid {{t.line}}; border-radius: 22px; padding: 20px; display: flex; flex-direction: column; gap: 2px; overflow: auto; min-height: 0">
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px">
+<div><h2 style="margin: 0; font-size: 20px; font-weight: 800">One-off</h2><div style="font-size: 13px; color: {{t.muted}}; margin-top: 2px">Drop off once ticked</div></div>
+<button style="height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid {{t.line}}; background: {{t.sub}}; color: {{t.ink}}; font-size: 14px; font-weight: 700; cursor: pointer">+ Add</button>
+</div>
+<sc-for list="{{oneoff}}" as="c" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 8px; min-height: 60px; border-top: 1px solid {{t.line}}">
+<button onClick="{{c.toggle}}" aria-label="Tick off {{c.title}}" style="width: 44px; height: 44px; flex: none; border: 0; padding: 0; margin-left: -8px; background: transparent; display: grid; place-items: center; cursor: pointer"><span style="width: 26px; height: 26px; box-sizing: border-box; border-radius: 50%; border: 2px solid {{c.ring}}; background: {{c.fill}}; display: grid; place-items: center"><sc-if value="{{c.done}}" hint-placeholder-val="{{false}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if></span></button>
+<div style="flex: 1; min-width: 0"><div style="font-size: 16px; font-weight: 700; text-decoration: {{c.deco}}; color: {{c.tc}}">{{c.title}}</div><div style="font-size: 13px; color: {{t.muted}}; margin-top: 1px">{{c.meta}}</div></div>
+<span style="padding: 4px 10px; border-radius: 999px; background: {{c.p.soft}}; color: {{c.p.text}}; font-size: 12px; font-weight: 700">{{c.p.name}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{show.bills}}" hint-placeholder-val="{{false}}">
+<div style="height: 100%; box-sizing: border-box; background: {{t.surface}}; border: 1px solid {{t.line}}; border-radius: 22px; padding: 20px 24px; overflow: auto">
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px">
+<div><h2 style="margin: 0; font-size: 20px; font-weight: 800">Upcoming bills</h2><div style="font-size: 13px; color: {{t.muted}}; margin-top: 2px">Unpaid total {{unpaidTotal}} · ticking paid rolls a bill to its next due date</div></div>
+<button style="height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid {{t.line}}; background: {{t.sub}}; color: {{t.ink}}; font-size: 14px; font-weight: 700; cursor: pointer">+ Add bill</button>
+</div>
+<sc-for list="{{bills}}" as="b" hint-placeholder-count="5">
+<div style="display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.2fr) 110px 132px; align-items: center; gap: 16px; min-height: 76px; border-top: 1px solid {{t.line}}">
+<div><div style="font-size: 17px; font-weight: 700">{{b.name}}</div><div style="font-size: 13px; color: {{t.muted}}; margin-top: 2px">{{b.repeat}}</div></div>
+<div><span style="display: inline-block; padding: 6px 12px; border-radius: 999px; background: {{b.tone.soft}}; color: {{b.tone.text}}; font-size: 13px; font-weight: 700">{{b.label}}</span></div>
+<div style="text-align: right; font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums">{{b.amt}}</div>
+<button onClick="{{b.toggle}}" style="height: 48px; border-radius: 14px; border: {{b.btnBorder}}; background: {{b.btnBg}}; color: {{b.btnFg}}; font-size: 14px; font-weight: 700; cursor: pointer">{{b.btnText}}</button>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      tab: 'today', monthOff: 0, selDay: '2026-12-21', dark: null, draft: '', dismissed: {}, done: { c2: true }, paid: {}, sel: {}, toast: '',
+      shop: [
+        { id: 1, name: 'Milk (2L)', done: false }, { id: 2, name: 'Bananas', done: false },
+        { id: 3, name: 'Nappies, size 4', done: false }, { id: 4, name: 'Wrapping paper', done: false },
+        { id: 5, name: 'Sourdough loaf', done: true }, { id: 6, name: 'Coffee beans', done: true }
+      ]
+    };
+  }
+  renderVals() {
+    const s = this.state;
+    const dark = s.dark === null ? !!(this.props.dark ?? false) : s.dark;
+    const t = dark
+      ? { bg: '#1C1916', surface: '#26221E', sub: '#302A25', ink: '#F3EEE7', muted: '#B5AA9E', line: '#3A342E', ring: '#7A7067' }
+      : { bg: '#F6F1E9', surface: '#FFFFFF', sub: '#FBF8F3', ink: '#2A2420', muted: '#6B6158', line: '#EAE2D6', ring: '#B9AEA2' };
+    const P = {
+      tom: { name: 'Tom', dot: '#3E9E4F', soft: dark ? 'rgba(62,158,79,.26)' : '#E2F3E4', text: dark ? '#9ED7A8' : '#22672F' },
+      laura: { name: 'Laura', dot: '#E04A6A', soft: dark ? 'rgba(224,74,106,.26)' : '#FCE4EA', text: dark ? '#F5A9BA' : '#A3203F' },
+      zoe: { name: 'Zoe', dot: '#E8B10C', soft: dark ? 'rgba(232,177,12,.24)' : '#FDF3D1', text: dark ? '#F3D57A' : '#7A5800' },
+      tomzoe: { name: 'Tom + Zoe', dot: '#8B5CC9', soft: dark ? 'rgba(139,92,201,.30)' : '#EFE6FA', text: dark ? '#CDB4F0' : '#5B3596' },
+      laurazoe: { name: 'Laura + Zoe', dot: '#EE7A2F', soft: dark ? 'rgba(238,122,47,.26)' : '#FDE9DA', text: dark ? '#F7BC92' : '#9A4510' },
+      family: { name: 'Family', dot: '#2F6FD6', soft: dark ? 'rgba(47,111,214,.28)' : '#E1EBFB', text: dark ? '#A9C6F5' : '#1E4FA3' },
+      paid: { name: '', dot: '#0F766E', soft: dark ? 'rgba(15,118,110,.30)' : '#DDF2EF', text: dark ? '#86E0D5' : '#0B5E57' },
+      red: { name: '', dot: '#D33A2C', soft: dark ? 'rgba(211,58,44,.28)' : '#FCE3E0', text: dark ? '#F6ABA3' : '#9E2318' },
+      amber: { name: '', dot: '#C98A06', soft: dark ? 'rgba(201,138,6,.26)' : '#FBF0D3', text: dark ? '#F1CF7E' : '#704C00' },
+      plain: { name: '', dot: t.ring, soft: t.sub, text: t.muted }
+    };
+    const set = (patch) => this.setState(patch);
+    const tabs = ['today', 'week', 'month', 'shopping', 'meals', 'chores', 'bills'];
+    const titles = { today: 'Today', week: 'This week', month: 'Month', shopping: 'Shopping', meals: 'Meal plan', chores: 'Chores', bills: 'Bills' };
+    const nav = {}, show = {};
+    tabs.forEach((k) => {
+      const on = s.tab === k;
+      nav[k] = { go: () => set({ tab: k }), bg: on ? t.ink : 'transparent', fg: on ? t.bg : t.muted };
+      show[k] = on;
+    });
+    const money = (n) => '$' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+
+    const rawDays = [
+      ['Mon', 21, [['9:30 am', 'Playgroup', 'laurazoe'], ['3:00 pm', 'Haircut', 'tom'], ['5:30 pm', 'Gym session', 'tom'], ['7:00 pm', 'Christmas lights walk', 'family']]],
+      ['Tue', 22, [['8:30 am', 'Daycare trial day', 'zoe'], ['10:00 am', 'Grocery delivery', 'family'], ['6:00 pm', 'Netball', 'laura']]],
+      ['Wed', 23, [['8:00 am', 'Car service', 'tom'], ['6:30 pm', 'Work Christmas drinks', 'laura']]],
+      ['Thu', 24, [['5:00 pm', "Christmas Eve at Nan's", 'family']]],
+      ['Fri', 25, [['All day', 'Christmas Day', 'family']]],
+      ['Sat', 26, [['10:30 am', 'Boxing Day Test', 'tom']]],
+      ['Sun', 27, [['9:00 am', 'Beach morning', 'tomzoe']]]
+    ];
+    const days = rawDays.map(([dow, num, evs], i) => ({
+      dow, num,
+      bg: i >= 5 ? t.sub : t.surface,
+      border: i === 0 ? t.ink : t.line,
+      events: evs.map(([time, title, who]) => ({ time, title, p: P[who] }))
+    }));
+
+    const pad = (n) => String(n).padStart(2, '0');
+    const keyOf = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    const evMap = {};
+    const addEv = (k, time, title, who) => { (evMap[k] = evMap[k] || []).push({ time, title, p: P[who] }); };
+    rawDays.forEach(([dow, num, evs]) => evs.forEach(([tm, ti, w]) => addEv('2026-12-' + num, tm, ti, w)));
+    [
+      ['2026-12-03', '6:00 pm', 'Netball', 'laura'], ['2026-12-06', '12:00 pm', "Friend's 40th", 'family'],
+      ['2026-12-10', '6:00 pm', 'Netball', 'laura'], ['2026-12-12', '2:00 pm', 'Work Christmas party', 'tom'],
+      ['2026-12-13', '7:30 pm', 'Carols by Candlelight', 'family'], ['2026-12-15', '5:30 pm', 'Gym session', 'tom'],
+      ['2026-12-17', '6:00 pm', 'Netball', 'laura'], ['2026-12-18', 'All day', 'Car rego due', 'tom'],
+      ['2026-12-19', '11:00 am', 'Christmas shopping', 'family'], ['2026-12-29', '9:00 am', 'Beach day', 'family'],
+      ['2026-12-31', '8:00 pm', "New Year's Eve", 'family'], ['2027-01-01', 'All day', "New Year's Day", 'family'],
+      ['2027-01-09', '10:00 am', 'Swim lessons start', 'tomzoe'], ['2027-01-14', '6:00 pm', 'Netball', 'laura']
+    ].forEach(([k, tm, ti, w]) => addEv(k, tm, ti, w));
+    const MN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const DN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const mFirst = new Date(2026, 11 + (s.monthOff || 0), 1);
+    const lead = (mFirst.getDay() + 6) % 7;
+    const dim = new Date(mFirst.getFullYear(), mFirst.getMonth() + 1, 0).getDate();
+    const rows = Math.ceil((lead + dim) / 7);
+    const cells = [];
+    for (let i = 0; i < rows * 7; i++) {
+      const d = new Date(mFirst.getFullYear(), mFirst.getMonth(), 1 - lead + i);
+      const k = keyOf(d), evs = evMap[k] || [];
+      const inM = d.getMonth() === mFirst.getMonth(), isT = k === '2026-12-21', sel = k === s.selDay;
+      cells.push({
+        num: d.getDate(),
+        aria: DN[d.getDay()] + ' ' + d.getDate() + ' ' + MN[d.getMonth()] + (evs.length ? ', ' + evs.length + (evs.length > 1 ? ' events' : ' event') : ''),
+        pick: () => set({ selDay: k }),
+        border: sel ? t.ink : 'transparent', bg: inM ? t.sub : 'transparent',
+        numBg: isT ? t.ink : 'transparent', numFg: isT ? t.bg : (inM ? t.ink : t.muted),
+        shown: evs.slice(0, 2), hasMore: evs.length > 2, more: '+' + (evs.length - 2) + ' more'
+      });
+    }
+    const [sy, sm, sd] = s.selDay.split('-').map(Number);
+    const selEvents = evMap[s.selDay] || [];
+    const monthVals = {
+      monthLabel: MN[mFirst.getMonth()] + ' ' + mFirst.getFullYear(),
+      prevMonth: () => set({ monthOff: (s.monthOff || 0) - 1 }),
+      nextMonth: () => set({ monthOff: (s.monthOff || 0) + 1 }),
+      thisMonth: () => set({ monthOff: 0, selDay: '2026-12-21' }),
+      dows: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((n) => ({ n })),
+      cells, monthRows: 'repeat(' + rows + ', minmax(0, 1fr))',
+      selLabel: DN[new Date(sy, sm - 1, sd).getDay()] + ' ' + sd + ' ' + MN[sm - 1],
+      selEvents, selEmpty: selEvents.length === 0
+    };
+
+    const choreList = [
+      { id: 'c1', title: 'Bins out – recycling week', meta: 'Fortnightly · Monday night', who: 'family', kind: 'sched', today: true },
+      { id: 'c2', title: 'Water the plants', meta: 'Weekly · Mon & Thu', who: 'tom', kind: 'sched', today: true },
+      { id: 'c3', title: 'Vacuum the house', meta: 'Weekly · Saturday', who: 'laura', kind: 'sched' },
+      { id: 'c4', title: 'Clean the bathroom', meta: 'Weekly · Sunday', who: 'tom', kind: 'sched' },
+      { id: 'c5', title: 'Mow the lawn', meta: 'Fortnightly · Saturday', who: 'family', kind: 'sched' },
+      { id: 'c6', title: 'Wrap presents', meta: 'Added today', who: 'laura', kind: 'one', today: true },
+      { id: 'c7', title: 'Fix the side-gate latch', meta: 'Added Sat', who: 'tom', kind: 'one' },
+      { id: 'c8', title: 'Return library books', meta: 'Added Fri', who: 'family', kind: 'one' }
+    ].map((c) => {
+      const done = !!s.done[c.id];
+      const p = P[c.who];
+      return {
+        ...c, p, done,
+        toggle: () => set({ done: { ...s.done, [c.id]: !done } }),
+        ring: done ? p.dot : t.ring, fill: done ? p.dot : 'transparent',
+        deco: done ? 'line-through' : 'none', tc: done ? t.muted : t.ink
+      };
+    });
+    const todayChores = choreList.filter((c) => c.today);
+    const doneToday = todayChores.filter((c) => c.done).length;
+
+    const billList = [
+      { id: 'b1', name: 'Car rego', amount: 864, due: 'Overdue · was due 18 Dec', status: 'overdue', repeat: 'Yearly', next: '18 Dec 2027' },
+      { id: 'b2', name: 'Electricity', amount: 284.5, due: 'Due Wed 23 Dec', status: 'soon', repeat: 'Quarterly', next: '23 Mar' },
+      { id: 'b3', name: 'Internet', amount: 79, due: 'Due Mon 28 Dec', status: 'upcoming', repeat: 'Monthly', next: '28 Jan' },
+      { id: 'b4', name: 'Phone plan', amount: 45, due: 'Due Sat 2 Jan', status: 'upcoming', repeat: 'Monthly', next: '2 Feb' },
+      { id: 'b5', name: 'Water', amount: 192.3, due: 'Due Fri 15 Jan', status: 'upcoming', repeat: 'Quarterly', next: '15 Apr' }
+    ].map((b) => {
+      const paid = !!s.paid[b.id];
+      const tone = paid ? P.paid : b.status === 'overdue' ? P.red : b.status === 'soon' ? P.amber : P.plain;
+      return {
+        ...b, paid, tone, amt: money(b.amount),
+        label: paid ? 'Paid · next due ' + b.next : b.due,
+        toggle: () => set({ paid: { ...s.paid, [b.id]: !paid } }),
+        btnText: paid ? 'Undo' : 'Mark paid',
+        btnBg: paid ? 'transparent' : '#0F766E', btnFg: paid ? t.ink : '#FFFFFF',
+        btnBorder: paid ? '1px solid ' + t.line : '0'
+      };
+    });
+    const billsSoon = billList.filter((b) => !b.paid && b.status !== 'upcoming')
+      .map((b) => ({ ...b, label: b.status === 'overdue' ? 'Overdue' : 'Wed 23 Dec' }));
+    const unpaidTotal = money(billList.filter((b) => !b.paid).reduce((a, b) => a + b.amount, 0));
+
+    const alerts = [
+      { id: 'a1', text: 'Bins out tonight – recycling week', tone: 'family', tab: 'chores', hide: !!s.done.c1 },
+      { id: 'a2', text: 'Haircut at 3:00 pm', tone: 'tom', tab: 'today', hide: false },
+      { id: 'a3', text: 'Car rego is overdue', tone: 'red', tab: 'bills', hide: !!s.paid.b1 }
+    ].filter((a) => !a.hide && !s.dismissed[a.id]).map((a) => ({
+      ...a, p: P[a.tone],
+      go: () => set({ tab: a.tab }),
+      dismiss: () => set({ dismissed: { ...s.dismissed, [a.id]: true } })
+    }));
+
+    const addItems = (names) => {
+      const base = Date.now();
+      const fresh = names.map((n, i) => ({ id: base + i, name: n, done: false }));
+      return [...fresh, ...this.state.shop];
+    };
+    const toBuy = s.shop.filter((i) => !i.done);
+    const got = s.shop.filter((i) => i.done);
+    const toggleItem = (id) => set({ shop: s.shop.map((i) => (i.id === id ? { ...i, done: !i.done } : i)) });
+    const addDraft = () => {
+      const v = (this.state.draft || '').trim();
+      if (!v) return;
+      set({ shop: addItems([v]), draft: '' });
+    };
+
+    const rawMeals = [
+      ['Mon', '21 Dec', 'Chicken stir-fry', ['Chicken thighs', 'Broccolini', 'Hokkien noodles', 'Soy sauce']],
+      ['Tue', '22 Dec', 'Spaghetti bolognese', ['Beef mince', 'Passata', 'Spaghetti', 'Parmesan']],
+      ['Wed', '23 Dec', 'Fish tacos', ['White fish', 'Tortillas', 'Slaw mix', 'Limes']],
+      ['Thu', '24 Dec', "Christmas Eve at Nan's", [], 'Out for dinner – nothing to buy.'],
+      ['Fri', '25 Dec', 'Christmas lunch', ['Leg ham', 'Prawns', 'Chat potatoes', 'Pavlova base']],
+      ['Sat', '26 Dec', 'Leftovers', [], 'Use up Christmas leftovers.'],
+      ['Sun', '27 Dec', 'Sausage sizzle', ['Sausages', 'Bread rolls', 'Onions', 'Salad leaves']]
+    ];
+    const meals = rawMeals.map(([day, date, name, ing, note], mi) => ({
+      day, date, name, note: note || '',
+      border: mi === 0 ? t.ink : t.line,
+      hasIng: ing.length > 0, noIng: ing.length === 0,
+      ing: ing.map((g) => {
+        const key = day + '|' + g;
+        const on = !!s.sel[key];
+        return {
+          name: g, pressed: on ? 'true' : 'false',
+          bg: on ? t.ink : t.sub, fg: on ? t.bg : t.ink, border: on ? t.ink : t.line,
+          toggle: () => {
+            const sel = { ...this.state.sel };
+            if (sel[key]) delete sel[key]; else sel[key] = g;
+            set({ sel, toast: '' });
+          }
+        };
+      })
+    }));
+    const selNames = Object.values(s.sel);
+
+    return {
+      t, nav, show, dark, light: !dark,
+      themeLabel: dark ? 'Light' : 'Dark',
+      toggleDark: () => set({ dark: !dark }),
+      screenTitle: titles[s.tab],
+      people: [P.tom, P.laura, P.zoe, P.tomzoe, P.laurazoe, P.family],
+      alerts, hasAlerts: alerts.length > 0,
+      todayEvents: days[0].events,
+      tonight: rawMeals[0][2],
+      todayChores, todayChoreCount: doneToday + ' of ' + todayChores.length + ' done',
+      billsSoon, noBillsSoon: billsSoon.length === 0,
+      days, ...monthVals,
+      draft: s.draft,
+      onDraft: (e) => set({ draft: e.target.value }),
+      onKey: (e) => { if (e.key === 'Enter') addDraft(); },
+      addDraft,
+      toBuy: toBuy.map((i) => ({ ...i, toggle: () => toggleItem(i.id) })),
+      got: got.map((i) => ({ ...i, toggle: () => toggleItem(i.id) })),
+      toBuyCount: toBuy.length + ' to get',
+      hasGot: got.length > 0, gotCount: got.length,
+      clearGot: () => set({ shop: this.state.shop.filter((i) => !i.done) }),
+      quick: ['Milk', 'Bread', 'Eggs', 'Bananas', 'Coffee', 'Nappies', 'Yoghurt', 'Butter']
+        .map((n) => ({ name: n, add: () => set({ shop: addItems([n]) }) })),
+      meals,
+      selCount: selNames.length,
+      addSelected: () => {
+        if (!selNames.length) { set({ toast: 'Pick some ingredients first.' }); return; }
+        set({ shop: addItems(selNames), sel: {}, toast: 'Added ' + selNames.length + ' to the shopping list.' });
+      },
+      toast: s.toast,
+      sched: choreList.filter((c) => c.kind === 'sched'),
+      oneoff: choreList.filter((c) => c.kind === 'one'),
+      bills: billList, unpaidTotal
+    };
+  }
+}
+</script>
+</body>
+</html>
