@@ -20,7 +20,7 @@ const CACHE_NAME = "rock-family-hub-summary.json";
 const REFRESH_MINUTES = 15;
 const SUPPORTED_VERSION = 1;
 /** Shown in the in-app menu, so you can tell which copy a phone has. */
-const SCRIPT_VERSION = 2;
+const SCRIPT_VERSION = 3;
 
 // Colours from the app (light, dark).
 const C = {
@@ -122,13 +122,6 @@ function symbol(stack, name, color, size = 12) {
   return img;
 }
 
-/** Events still to come today; if everything has started, the last few. */
-function upcoming(data, count) {
-  const items = data.events.items;
-  const ahead = items.filter((e) => !e.started);
-  return (ahead.length > 0 ? ahead : items).slice(0, count);
-}
-
 /** The next timed event, or else an all-day one, for the small and Lock Screen widgets. */
 function leadEvent(data) {
   return data.events.next || data.events.items.find((e) => !e.started) || null;
@@ -219,36 +212,95 @@ function buildSmall(widget, data, stale) {
   }
 }
 
+/**
+ * Today's events for a fixed number of rows, in time order: everything still to
+ * come first; if there's room left, the most recent ones that have started.
+ */
+function eventsForRows(data, rows) {
+  const items = data.events.items;
+  const ahead = items.filter((e) => !e.started);
+  const started = items.filter((e) => e.started);
+  const keepStarted = started.slice(Math.max(0, started.length - Math.max(0, rows - ahead.length)));
+  const shown = items.filter((e) => ahead.slice(0, rows).includes(e) || keepStarted.includes(e));
+  return { shown, more: items.length - shown.length + data.events.more };
+}
+
+/** Small grey heading over a group, e.g. "DINNER". */
+function eyebrow(stack, value) {
+  text(stack, value.toUpperCase(), { size: 9, weight: "bold", color: C.muted });
+}
+
+const MEDIUM_EVENT_ROWS = 4;
+const MEDIUM_RIGHT_WIDTH = 118;
+
+/** Two columns: today's events on the left; meals, chores and bills on the right. */
 function buildMedium(widget, data, stale) {
   header(widget, data, stale);
-  widget.addSpacer(6);
+  widget.addSpacer(8);
 
-  const items = upcoming(data, 3);
-  if (items.length === 0) text(widget, "Nothing on today", { size: 13, color: C.muted });
-  for (const e of items) {
-    eventRow(widget, e, 13);
-    widget.addSpacer(3);
-  }
-  const extra = data.events.items.filter((e) => !e.started).length - items.length + data.events.more;
-  if (extra > 0) text(widget, `+${extra} more`, { size: 11, color: C.muted });
+  const columns = widget.addStack();
+  columns.layoutHorizontally();
+  columns.topAlignContent();
 
-  widget.addSpacer();
-  const foot = row(widget, 10);
-  if (data.meals.dinner) {
-    const m = row(foot, 4);
-    symbol(m, "fork.knife", C.muted, 11);
-    text(m, data.meals.dinner, { size: 12, weight: "medium" });
+  // ---- Left: today's events
+  const left = columns.addStack();
+  left.layoutVertically();
+  const { shown, more } = eventsForRows(data, MEDIUM_EVENT_ROWS);
+  if (shown.length === 0) text(left, "Nothing on today", { size: 12, color: C.muted, lines: 2 });
+  for (const e of shown) {
+    const r = row(left, 5);
+    dot(r, e.colour, 7);
+    text(r, e.time, { size: 10, weight: "semibold", color: C.muted, scale: 0.9 });
+    text(r, e.title, { size: 12, weight: "semibold", color: e.started ? C.muted : C.ink, scale: 0.85 });
+    r.addSpacer();
+    left.addSpacer(5);
   }
-  const c = row(foot, 4);
-  symbol(c, "checkmark.circle", C.accent, 11);
-  text(c, data.chores.total ? `${data.chores.done}/${data.chores.total}` : "No chores", { size: 12, weight: "medium" });
+  if (more > 0) text(left, `+${more} more`, { size: 10, color: C.muted });
+  left.addSpacer();
+
+  // ---- Divider
+  columns.addSpacer(8);
+  const line = columns.addStack();
+  line.size = new Size(1, 96);
+  line.backgroundColor = C.line;
+  columns.addSpacer(8);
+
+  // ---- Right: meals, chores, bills
+  const right = columns.addStack();
+  right.layoutVertically();
+  right.size = new Size(MEDIUM_RIGHT_WIDTH, 0);
+
+  eyebrow(right, "Dinner");
+  right.addSpacer(1);
+  text(right, data.meals.dinner || "Not planned", {
+    size: 13,
+    weight: "semibold",
+    color: data.meals.dinner ? C.ink : C.muted,
+    lines: data.meals.lunch ? 1 : 2,
+  });
+  if (data.meals.lunch) text(right, `Lunch · ${data.meals.lunch}`, { size: 10, color: C.muted });
+
+  right.addSpacer(8);
+  const { done, total, left: todo } = data.chores;
+  const c = row(right, 4);
+  symbol(c, total > 0 && done === total ? "checkmark.circle.fill" : "checkmark.circle", C.accent, 11);
+  text(c, total === 0 ? "No chores" : done === total ? "Chores done" : `${done} of ${total} chores`, {
+    size: 12,
+    weight: "semibold",
+  });
   const bill = billsLine(data);
-  if (bill) {
-    const b = row(foot, 4);
-    symbol(b, "exclamationmark.circle", bill.color, 11);
-    text(b, bill.text, { size: 12, weight: "semibold", color: bill.color });
+  if (todo.length > 0 && !bill) {
+    const first = todo[0];
+    text(right, first.time ? `Next: ${first.title} · ${first.time}` : `Next: ${first.title}`, { size: 10, color: C.muted });
   }
-  foot.addSpacer();
+
+  if (bill) {
+    right.addSpacer(6);
+    const b = row(right, 4);
+    symbol(b, "exclamationmark.circle", bill.color, 11);
+    text(b, bill.text, { size: 11, weight: "semibold", color: bill.color, scale: 0.85 });
+  }
+  right.addSpacer();
 }
 
 function section(widget, title) {
