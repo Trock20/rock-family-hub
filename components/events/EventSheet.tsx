@@ -4,7 +4,7 @@ import { useId, useState } from "react";
 import Sheet, { DeleteButton, sheetStyles as sheet } from "@/components/sheet/Sheet";
 import WhoPicker from "@/components/WhoPicker";
 import { melbourneNow, toInputTime, type DateKey } from "@/lib/dates";
-import type { CalendarEvent, EventInput } from "@/lib/events";
+import { eventEnd, type CalendarEvent, type EventInput } from "@/lib/events";
 import type { WhoKey } from "@/lib/people";
 import styles from "./EventSheet.module.css";
 
@@ -33,6 +33,8 @@ export default function EventSheet({ target, today, onClose, onSave, onDelete }:
   const [title, setTitle] = useState(editing?.title ?? "");
   const [date, setDate] = useState<DateKey>(editing?.date ?? (target.mode === "new" ? target.date : today));
   const [allDay, setAllDay] = useState(editing?.all_day ?? false);
+  // Last day for a multi-day all-day event (the same as the date for a single day).
+  const [end, setEnd] = useState<DateKey>(editing ? eventEnd(editing) : date);
   const [time, setTime] = useState(
     editing ? toInputTime(editing.start_time) || "09:00" : defaultTime(date, today),
   );
@@ -44,7 +46,16 @@ export default function EventSheet({ target, today, onClose, onSave, onDelete }:
     title !== (editing?.title ?? "") ||
     who !== (editing?.who ?? "family") ||
     allDay !== (editing?.all_day ?? false) ||
-    (editing !== null && (date !== editing.date || time !== (toInputTime(editing.start_time) || "09:00")));
+    (editing !== null &&
+      (date !== editing.date ||
+        end !== eventEnd(editing) ||
+        time !== (toInputTime(editing.start_time) || "09:00")));
+
+  /** Moving the start past the end drags the end along. */
+  const changeDate = (next: DateKey) => {
+    setDate(next);
+    if (next && end < next) setEnd(next);
+  };
 
   async function submit() {
     const cleanTitle = title.trim();
@@ -67,6 +78,7 @@ export default function EventSheet({ target, today, onClose, onSave, onDelete }:
         {
           title: cleanTitle,
           date,
+          end_date: allDay && end > date ? end : null,
           all_day: allDay,
           start_time: allDay ? null : time,
           ...(allDay ? { end_time: null } : {}),
@@ -122,7 +134,7 @@ export default function EventSheet({ target, today, onClose, onSave, onDelete }:
             className={sheet.input}
             type="date"
             value={date}
-            onChange={(e) => setDate(e.target.value)}
+            onChange={(e) => changeDate(e.target.value)}
             required
           />
         </label>
@@ -153,6 +165,20 @@ export default function EventSheet({ target, today, onClose, onSave, onDelete }:
           </div>
         </div>
       </div>
+
+      {allDay && (
+        <label className={sheet.field}>
+          <span className={sheet.label}>Ends</span>
+          <input
+            className={`${sheet.input} ${styles.timeInput}`}
+            type="date"
+            value={end}
+            min={date}
+            onChange={(e) => setEnd(e.target.value && e.target.value >= date ? e.target.value : date)}
+          />
+          <span className={sheet.hint}>Leave it on the same day for a one-day event; pick a later day for a holiday or trip.</span>
+        </label>
+      )}
 
       {!allDay && (
         <label className={sheet.field}>

@@ -4,9 +4,10 @@ import { useMemo, useState } from "react";
 import EventSheet, { type SheetTarget } from "@/components/events/EventSheet";
 import { useCalendarEvents } from "@/components/events/useCalendarEvents";
 import WeekNav from "@/components/WeekNav";
-import { addDays, formatLongDay, weekDays, weekOf, WEEKDAYS_SHORT, type DateKey } from "@/lib/dates";
-import { eventTimeLabel, type CalendarEvent, type EventInput } from "@/lib/events";
+import { addDays, formatDayMonthShort, formatLongDay, weekDays, weekOf, WEEKDAYS_SHORT, type DateKey } from "@/lib/dates";
+import { eventEnd, eventWhenLabel, isMultiDay, overlaps, type CalendarEvent, type EventInput } from "@/lib/events";
 import { WHO_LABEL } from "@/lib/people";
+import { eventsOnDays, layoutSpans } from "@/lib/spans";
 import { useSwipe } from "@/lib/useSwipe";
 import { useIdleReset } from "@/lib/kiosk";
 import { useToday } from "@/lib/useToday";
@@ -54,7 +55,8 @@ export default function WeekView({
 
   const saveEvent = async (input: EventInput, id?: string) => {
     const saved = await save(input, id);
-    if (weekOf(saved.date) !== week) showWeek(weekOf(saved.date));
+    // Stay on this week if the event still shows here (e.g. a holiday edited from its second week).
+    if (!overlaps(saved, week, addDays(week, 6))) showWeek(weekOf(saved.date));
     setSheet(null);
   };
 
@@ -64,6 +66,12 @@ export default function WeekView({
   };
 
   const swipe = useSwipe((direction) => showWeek(addDays(week, direction === "left" ? 7 : -7)));
+
+  // Multi-day events: bars across the top of the columns (on phones, a card in each day instead).
+  const { segments } = layoutSpans(eventsOnDays(byDate, days), days);
+  /** Rows of bars over a column, so its own events start just below them. */
+  const barRows = (col: number) =>
+    segments.reduce((rows, s) => (s.start <= col && col <= s.end ? Math.max(rows, s.lane + 1) : rows), 0);
 
   return (
     <div className={styles.layout}>
@@ -84,6 +92,7 @@ export default function WeekView({
             <section
               key={key}
               className={styles.column}
+              style={{ "--col": i + 1, "--lanes": barRows(i) } as React.CSSProperties}
               data-today={key === today || undefined}
               data-weekend={i >= 5 || undefined}
               aria-label={`${label}${key === today ? ", today" : ""}`}
@@ -104,12 +113,13 @@ export default function WeekView({
                   <button
                     key={e.id}
                     type="button"
-                    className={styles.event}
+                    // Multi-day events show as bars above; this per-day copy is for phones.
+                    className={isMultiDay(e) ? `${styles.event} ${styles.spanCopy}` : styles.event}
                     data-who={e.who}
                     onClick={() => setSheet({ mode: "edit", event: e })}
-                    aria-label={`Edit ${e.title}, ${eventTimeLabel(e)}, ${WHO_LABEL[e.who]}`}
+                    aria-label={`Edit ${e.title}, ${eventWhenLabel(e, key)}, ${WHO_LABEL[e.who]}`}
                   >
-                    <span className={styles.eventTime}>{eventTimeLabel(e)}</span>
+                    <span className={styles.eventTime}>{eventWhenLabel(e, key)}</span>
                     <span className={styles.eventTitle}>{e.title}</span>
                   </button>
                 ))}
@@ -121,6 +131,24 @@ export default function WeekView({
             </section>
           );
         })}
+
+        {segments.map((s) => (
+          <button
+            key={s.event.id}
+            type="button"
+            className={styles.bar}
+            data-who={s.event.who}
+            data-from-before={s.fromBefore || undefined}
+            data-to-after={s.toAfter || undefined}
+            style={{ "--from": s.start + 1, "--to": s.end + 2, "--lane": s.lane } as React.CSSProperties}
+            onClick={() => setSheet({ mode: "edit", event: s.event })}
+            aria-label={`Edit ${s.event.title}, ${formatDayMonthShort(s.event.date)} to ${formatDayMonthShort(
+              eventEnd(s.event),
+            )}, ${WHO_LABEL[s.event.who]}`}
+          >
+            {s.event.title}
+          </button>
+        ))}
       </div>
 
       {sheet && (

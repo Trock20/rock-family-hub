@@ -5,7 +5,9 @@ import type { DateKey } from "@/lib/dates";
 import {
   compareEvents,
   EVENT_COLUMNS,
+  eventDays,
   fetchEventsInRange,
+  overlaps,
   type CalendarEvent,
   type EventInput,
 } from "@/lib/events";
@@ -37,10 +39,10 @@ export function useCalendarEvents({
   const [events, setEvents] = useState<EventMap>(() => toMap(initialEvents));
   const [error, setError] = useState<string | null>(initialError);
 
-  /** Events grouped by date, each day sorted all-day first, then by time. */
+  /** Events grouped by every day they cover; each day sorted spans first, then all-day, then by time. */
   const byDate = useMemo(() => {
     const map: Record<DateKey, CalendarEvent[]> = {};
-    for (const e of Object.values(events)) (map[e.date] ??= []).push(e);
+    for (const e of Object.values(events)) for (const day of eventDays(e)) (map[day] ??= []).push(e);
     for (const list of Object.values(map)) list.sort(compareEvents);
     return map;
   }, [events]);
@@ -52,7 +54,7 @@ export function useCalendarEvents({
         const rows = await fetchEventsInRange(supabase, rangeFrom, rangeTo);
         setEvents((prev) => {
           const next: EventMap = {};
-          for (const e of Object.values(prev)) if (e.date < rangeFrom || e.date > rangeTo) next[e.id] = e;
+          for (const e of Object.values(prev)) if (!overlaps(e, rangeFrom, rangeTo)) next[e.id] = e;
           for (const r of rows) next[r.id] = r;
           return next;
         });

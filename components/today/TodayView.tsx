@@ -11,7 +11,7 @@ import { useMealPlan } from "@/components/meals/useMealPlan";
 import { addDays, type DateKey } from "@/lib/dates";
 import { billStatus, formatDueDate, formatMoney, paidToday, type Bill } from "@/lib/bills";
 import { isDueOn, type Chore, type ChoreCompletion } from "@/lib/chores";
-import { eventTimeLabel, type CalendarEvent, type EventInput } from "@/lib/events";
+import { dayOfSpan, eventTimeLabel, isMultiDay, type CalendarEvent, type EventInput } from "@/lib/events";
 import { mealKey, type Meal } from "@/lib/meals";
 import { WHO_LABEL } from "@/lib/people";
 import { useIdleReset } from "@/lib/kiosk";
@@ -59,6 +59,12 @@ export default function TodayView({ initial }: { initial: TodayData }) {
   useIdleReset(() => setSheet(null));
 
   const todaysEvents = events.byDate[today] ?? [];
+  /** "Family", or "Family · Day 3 of 7" for a holiday that spans several days. */
+  const whoLine = (e: CalendarEvent) => {
+    if (!isMultiDay(e)) return WHO_LABEL[e.who];
+    const { day, total } = dayOfSpan(e, today);
+    return `${WHO_LABEL[e.who]} · Day ${day} of ${total}`;
+  };
   const dinner = meals.meals[mealKey(today, "dinner")];
   const lunch = meals.meals[mealKey(today, "lunch")];
 
@@ -138,10 +144,10 @@ export default function TodayView({ initial }: { initial: TodayData }) {
                     className={styles.event}
                     data-who={e.who}
                     onClick={() => setSheet({ mode: "edit", event: e })}
-                    aria-label={`Edit ${e.title}, ${eventTimeLabel(e)}, ${WHO_LABEL[e.who]}`}
+                    aria-label={`Edit ${e.title}, ${eventTimeLabel(e)}, ${whoLine(e)}`}
                   >
                     <span className={styles.eventTitle}>{e.title}</span>
-                    <span className={styles.eventWho}>{WHO_LABEL[e.who]}</span>
+                    <span className={styles.eventWho}>{whoLine(e)}</span>
                   </button>
                 </li>
               ))}

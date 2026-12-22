@@ -20,6 +20,12 @@
 /* ---------- Day columns ---------- */
 
 .columns {
+  /* Multi-day bars sit under the day headings, across the columns they cover. */
+  --bar-top: 74px; /* 2px border + 12px padding + 52px heading + 8px gap */
+  --bar-inset: 12px; /* 2px border + 10px padding */
+  --bar-h: 36px;
+  --bar-gap: 6px;
+
   flex: 1;
   min-height: 0;
   display: grid;
@@ -28,6 +34,8 @@
 }
 
 .column {
+  grid-column: var(--col);
+  grid-row: 1;
   min-width: 0;
   min-height: 0;
   display: flex;
@@ -49,6 +57,7 @@
 
 .dayHead {
   flex: none;
+  height: 52px; /* fixed, so the bars line up just below it */
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -72,6 +81,8 @@
 .list {
   flex: 1;
   min-height: 0;
+  /* Room for this week's rows of multi-day bars. */
+  padding-top: calc(var(--lanes, 0) * (var(--bar-h) + var(--bar-gap)));
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -110,6 +121,48 @@
   overflow-wrap: anywhere;
 }
 
+/* A multi-day event across the columns it covers this week. */
+.bar {
+  grid-column: var(--from) / var(--to);
+  grid-row: 1;
+  align-self: start;
+  z-index: 1;
+  height: var(--bar-h);
+  margin: calc(var(--bar-top) + var(--lane) * (var(--bar-h) + var(--bar-gap))) var(--bar-inset) 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--p-soft);
+  color: var(--p-text);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bar:active {
+  filter: brightness(0.96);
+}
+
+.bar[data-from-before] {
+  margin-left: 0;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.bar[data-to-after] {
+  margin-right: 0;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+/* The per-day card for a multi-day event: only on phones, where there are no bars. */
+.spanCopy {
+  display: none;
+}
+
 .add {
   height: var(--touch);
   flex: none;
@@ -129,7 +182,15 @@
 
 @media (max-width: 999px) {
   .columns {
+    --bar-top: 72px; /* 2px border + 10px padding + 52px heading + 8px gap */
+    --bar-inset: 8px;
+    --bar-h: 32px;
     gap: 6px;
+  }
+
+  .bar {
+    padding: 0 8px;
+    font-size: 13px;
   }
 
   .column {
@@ -160,6 +221,8 @@
   }
 
   .column {
+    grid-column: auto;
+    grid-row: auto;
     display: grid;
     grid-template-columns: 48px minmax(0, 1fr) var(--touch);
     align-items: start;
@@ -169,6 +232,7 @@
   }
 
   .dayHead {
+    height: auto;
     padding: 0;
   }
 
@@ -178,7 +242,16 @@
 
   .list {
     min-height: var(--touch);
+    padding-top: 0;
     overflow: visible;
+  }
+
+  .bar {
+    display: none;
+  }
+
+  .spanCopy {
+    display: flex;
   }
 
   .event {

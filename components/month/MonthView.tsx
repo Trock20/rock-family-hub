@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import EventSheet, { type SheetTarget } from "@/components/events/EventSheet";
 import { useCalendarEvents } from "@/components/events/useCalendarEvents";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
@@ -13,8 +13,9 @@ import {
   WEEKDAYS_SHORT,
   type DateKey,
 } from "@/lib/dates";
-import { eventTimeLabel, type CalendarEvent, type EventInput } from "@/lib/events";
+import { eventWhenLabel, isMultiDay, occursOn, overlaps, type CalendarEvent, type EventInput } from "@/lib/events";
 import { WHO_LABEL } from "@/lib/people";
+import { eventsOnDays, layoutSpans } from "@/lib/spans";
 import { useSwipe } from "@/lib/useSwipe";
 import { useIdleReset } from "@/lib/kiosk";
 import { useToday } from "@/lib/useToday";
@@ -62,8 +63,9 @@ export default function MonthView({
 
   const saveEvent = async (input: EventInput, id?: string) => {
     const saved = await save(input, id);
-    setSelected(saved.date);
-    if (monthOf(saved.date) !== month) showMonth(monthOf(saved.date));
+    // Stay put if it still shows here (e.g. a holiday edited from its later days).
+    if (!occursOn(saved, selected)) setSelected(saved.date);
+    if (!overlaps(saved, from, to)) showMonth(monthOf(saved.date));
     setSheet(null);
   };
 
@@ -87,6 +89,12 @@ export default function MonthView({
   const swipe = useSwipe((direction) => showMonth(addMonths(month, direction === "left" ? 1 : -1)));
 
   const selectedEvents = byDate[selected] ?? [];
+
+  // Week rows, each with its multi-day bars laid out in lanes.
+  const weeks = Array.from({ length: days.length / 7 }, (_, w) => {
+    const week = days.slice(w * 7, w * 7 + 7);
+    return { week, segments: layoutSpans(eventsOnDays(byDate, week), week).segments };
+  });
   const thisMonth = month.slice(0, 7);
 
   return (
@@ -136,40 +144,76 @@ export default function MonthView({
           style={{ "--weeks": days.length / 7 } as React.CSSProperties}
           {...swipe}
         >
-          {days.map((key) => {
-            const dayEvents = byDate[key] ?? [];
-            const extra = dayEvents.length - MAX_PILLS;
-            const inMonth = key.startsWith(thisMonth);
-            const isToday = key === today;
-            const count = dayEvents.length;
-            return (
-              <button
-                key={key}
-                type="button"
-                className={styles.cell}
-                data-in-month={inMonth || undefined}
-                data-today={isToday || undefined}
-                aria-pressed={key === selected}
-                aria-label={`${formatLongDay(key)}${isToday ? ", today" : ""}${
-                  count ? `, ${count} ${count === 1 ? "event" : "events"}` : ""
-                }`}
-                onClick={() => setSelected(key)}
-              >
-                <span className={styles.num}>{Number(key.slice(8))}</span>
-                {dayEvents.slice(0, MAX_PILLS).map((e) => (
-                  <span key={e.id} className={styles.pill} data-who={e.who} title={`${e.title} · ${WHO_LABEL[e.who]}`}>
-                    {e.title}
+          {weeks.map(({ week, segments }, w) => (
+            <Fragment key={week[0]}>
+              {week.map((key, col) => {
+                const dayEvents = byDate[key] ?? [];
+                // Bars covering this day take the top slots; one-day events fill what's left.
+                const covering = segments.filter((s) => s.start <= col && col <= s.end);
+                const barSlots = covering.reduce((n, s) => (s.lane < MAX_PILLS ? Math.max(n, s.lane + 1) : n), 0);
+                const hiddenBars = covering.filter((s) => s.lane >= MAX_PILLS).length;
+                const singles = dayEvents.filter((e) => !isMultiDay(e));
+                const shown = singles.slice(0, MAX_PILLS - barSlots);
+                const extra = singles.length - shown.length + hiddenBars;
+                const inMonth = key.startsWith(thisMonth);
+                const isToday = key === today;
+                const count = dayEvents.length;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    className={styles.cell}
+                    style={{ gridRow: w + 1, gridColumn: col + 1 }}
+                    data-in-month={inMonth || undefined}
+                    data-today={isToday || undefined}
+                    aria-pressed={key === selected}
+                    aria-label={`${formatLongDay(key)}${isToday ? ", today" : ""}${
+                      count ? `, ${count} ${count === 1 ? "event" : "events"}` : ""
+                    }`}
+                    onClick={() => setSelected(key)}
+                  >
+                    <span className={styles.num}>{Number(key.slice(8))}</span>
+                    {Array.from({ length: barSlots }, (_, i) => (
+                      <span key={`slot-${i}`} className={styles.slot} aria-hidden="true" />
+                    ))}
+                    {shown.map((e) => (
+                      <span key={e.id} className={styles.pill} data-who={e.who} title={`${e.title} · ${WHO_LABEL[e.who]}`}>
+                        {e.title}
+                      </span>
+                    ))}
+                    {extra > 0 && (
+                      <span className={styles.more}>
+                        +{extra}
+                        <span className={styles.moreWord}> more</span>
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+              {segments
+                .filter((s) => s.lane < MAX_PILLS)
+                .map((s) => (
+                  // Drawn over the day cells; taps fall through to the day underneath.
+                  <span
+                    key={`${s.event.id}-${w}`}
+                    className={styles.bar}
+                    data-who={s.event.who}
+                    data-from-before={s.fromBefore || undefined}
+                    data-to-after={s.toAfter || undefined}
+                    style={
+                      {
+                        gridRow: w + 1,
+                        gridColumn: `${s.start + 1} / ${s.end + 2}`,
+                        "--lane": s.lane,
+                      } as React.CSSProperties
+                    }
+                    aria-hidden="true"
+                  >
+                    {s.event.title}
                   </span>
                 ))}
-                {extra > 0 && (
-                  <span className={styles.more}>
-                    +{extra}
-                    <span className={styles.moreWord}> more</span>
-                  </span>
-                )}
-              </button>
-            );
-          })}
+            </Fragment>
+          ))}
         </div>
       </section>
 
@@ -187,10 +231,10 @@ export default function MonthView({
               className={styles.eventCard}
               data-who={e.who}
               onClick={() => setSheet({ mode: "edit", event: e })}
-              aria-label={`Edit ${e.title}, ${eventTimeLabel(e)}, ${WHO_LABEL[e.who]}`}
+              aria-label={`Edit ${e.title}, ${eventWhenLabel(e, selected)}, ${WHO_LABEL[e.who]}`}
             >
               <span className={styles.eventMeta}>
-                {eventTimeLabel(e)} · {WHO_LABEL[e.who]}
+                {eventWhenLabel(e, selected)} · {WHO_LABEL[e.who]}
               </span>
               <span className={styles.eventTitle}>{e.title}</span>
             </button>

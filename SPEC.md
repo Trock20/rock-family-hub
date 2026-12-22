@@ -21,12 +21,14 @@ Agreed 21 Dec 2026. Design mockup: https://claude.ai/artifact/U72e3DUnmCwnBZd6Y3
 | family | Family | #2F6FD6 | #E1EBFB | #1E4FA3 |
 
 Dark mode: soft bg = dot colour at ~26–30% opacity; text = light tint of the dot colour.
-App accent (primary buttons, "paid" state): #0F766E. Always show the person's name on event pills.
+App accent (primary buttons, "paid" state): #0F766E. Month and Week event pills show the title only (the colour shows who); Today and Month's selected-day panel show the person's name. (Decided 22 Dec 2026.)
 
 ## Screens (left rail on iPad, in this order)
 1. **Month – home/default.** App opens here and returns here after idle. Monday-start grid, up to 2 event pills per day + "+N more", prev/next/today buttons, tap a day → side panel listing that day's events with "Add event".
 2. **Today:** today's events, chores due today, tonight's dinner, bills due soon.
 3. **Week:** Mon–Sun columns, tap empty space to add, tap an event to edit.
+
+Multi-day all-day events (holidays, trips) have a start and end date and show as one bar spanning the days on Month and Week (on phones, Week shows a "Day 2 of 5" card in each day); Today and the widget show "Day 2 of 5".
 4. **Shopping:** shared list, large tick-offs, "Got it" section with Clear, quick-add chips.
 5. **Meals:** 7-day dinner plan, optional ingredients per meal, select ingredients → "Add to shopping list".
 6. **Chores:** scheduled (daily / weekly / fortnightly, e.g. bins alternating recycling and general) and one-off; assigned to a person or shared (family).

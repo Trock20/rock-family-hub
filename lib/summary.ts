@@ -4,7 +4,7 @@ import { buildAlerts } from "./alerts";
 import { billStatus, fetchBills, formatDueDate, formatMoney, paidToday, type Bill } from "./bills";
 import { fetchChoreBoard, isDueOn } from "./chores";
 import { addDays, formatLongDay, formatTime, melbourneNow, parseKey } from "./dates";
-import { compareEvents, eventTimeLabel, fetchEventsInRange } from "./events";
+import { compareEvents, eventWhenLabel, fetchEventsInRange, occursOn } from "./events";
 import { fetchMealsInRange, mealKey } from "./meals";
 import { WHO_COLOUR, WHO_LABEL } from "./people";
 
@@ -98,9 +98,9 @@ export async function buildSummary(supabase: SupabaseClient, now: Date): Promise
   const bills = value(billsResult, "bills", [] as Bill[]);
 
   // Events, in the same order as the app (all-day first, then by time).
-  const todays = events.filter((e) => e.date === today).sort(compareEvents);
+  const todays = events.filter((e) => occursOn(e, today)).sort(compareEvents);
   const toEvent = (e: (typeof todays)[number]): SummaryEvent => ({
-    time: eventTimeLabel(e),
+    time: eventWhenLabel(e, today), // "3:00 pm", "All day", or "Day 3 of 7" for a holiday
     title: e.title,
     who: WHO_LABEL[e.who],
     colour: WHO_COLOUR[e.who],

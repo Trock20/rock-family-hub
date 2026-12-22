@@ -40,6 +40,8 @@ Then `supabase/migrations/0005_tom_laura.sql`, which adds "Tom + Laura" to the p
 
 Then `supabase/migrations/0006_bill_paid.sql`, which lets Bills' "Mark paid" be undone exactly and keeps month-end bills on their day.
 
+Then `supabase/migrations/0007_event_end_date.sql`, which adds an end date for multi-day events (holidays, trips). The app needs it: run it before deploying this version.
+
 ### 3. The household login
 
 1. Supabase → **Authentication → Users → Add user → Create new user**. Enter the household email and a password, and tick **Auto Confirm User**.
