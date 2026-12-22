@@ -19,6 +19,8 @@ const KEYCHAIN_NAME = "rock-family-hub-summary-key";
 const CACHE_NAME = "rock-family-hub-summary.json";
 const REFRESH_MINUTES = 15;
 const SUPPORTED_VERSION = 1;
+/** Shown in the in-app menu, so you can tell which copy a phone has. */
+const SCRIPT_VERSION = 2;
 
 // Colours from the app (light, dark).
 const C = {
@@ -132,6 +134,17 @@ function leadEvent(data) {
   return data.events.next || data.events.items.find((e) => !e.started) || null;
 }
 
+/** What's still to come today: the next timed event first, then all-day ones. */
+function remaining(data, count) {
+  const list = [];
+  if (data.events.next) list.push(data.events.next);
+  for (const e of data.events.items) {
+    if (e.started || list.some((x) => x.time === e.time && x.title === e.title)) continue;
+    list.push(e);
+  }
+  return { shown: list.slice(0, count), more: Math.max(0, list.length - count) + data.events.more };
+}
+
 function choresLine(data) {
   const { done, total } = data.chores;
   if (total === 0) return "No chores today";
@@ -173,30 +186,36 @@ function header(widget, data, stale) {
 function buildSmall(widget, data, stale) {
   header(widget, data, stale);
   widget.addSpacer(6);
-  const next = leadEvent(data);
-  if (next) {
-    const r = row(widget, 5);
-    dot(r, next.colour);
-    text(r, next.time, { size: 12, weight: "semibold", color: C.muted });
-    widget.addSpacer(2);
-    text(widget, next.title, { size: 15, weight: "bold", lines: 2 });
-  } else {
+
+  // Up to two events still to come, all-day ones included.
+  const { shown, more } = remaining(data, 2);
+  if (shown.length === 0) {
     text(widget, data.events.items.length ? "Nothing else on today" : "Nothing on today", { size: 13, color: C.muted, lines: 2 });
   }
+  for (const e of shown) {
+    const r = row(widget, 5);
+    dot(r, e.colour, 7);
+    text(r, e.time, { size: 11, weight: "semibold", color: C.muted });
+    text(widget, e.title, { size: 14, weight: "bold", lines: shown.length === 1 ? 2 : 1 });
+    widget.addSpacer(3);
+  }
+  if (more > 0) text(widget, `+${more} more`, { size: 10, color: C.muted });
+
+  // Two short lines at the bottom: dinner, then a bill problem or the chores.
   widget.addSpacer();
   if (data.meals.dinner) {
     const r = row(widget, 4);
-    symbol(r, "fork.knife", C.muted, 11);
-    text(r, data.meals.dinner, { size: 12, weight: "medium" });
+    symbol(r, "fork.knife", C.muted, 10);
+    text(r, data.meals.dinner, { size: 11, weight: "medium" });
   }
-  const r2 = row(widget, 4);
-  symbol(r2, "checkmark.circle", C.accent, 11);
-  text(r2, data.chores.total ? `${data.chores.done}/${data.chores.total} chores` : "No chores", { size: 12, weight: "medium" });
   const bill = billsLine(data);
+  const r2 = row(widget, 4);
   if (bill) {
-    const r3 = row(widget, 4);
-    symbol(r3, "exclamationmark.circle", bill.color, 11);
-    text(r3, bill.text, { size: 12, weight: "semibold", color: bill.color });
+    symbol(r2, "exclamationmark.circle", bill.color, 10);
+    text(r2, bill.text, { size: 11, weight: "semibold", color: bill.color });
+  } else {
+    symbol(r2, "checkmark.circle", C.accent, 10);
+    text(r2, data.chores.total ? `${data.chores.done}/${data.chores.total} chores` : "No chores", { size: 11, weight: "medium" });
   }
 }
 
@@ -355,7 +374,7 @@ async function buildWidget(family) {
 /** In the app: set or clear the key, or preview each size. */
 async function setupMenu() {
   const menu = new Alert();
-  menu.title = "Rock Family Hub widget";
+  menu.title = `Rock Family Hub widget (v${SCRIPT_VERSION})`;
   menu.message = Keychain.contains(KEYCHAIN_NAME)
     ? "The key is saved on this device."
     : "No key yet. Choose \"Set the key\" and paste the SUMMARY_API_KEY.";
