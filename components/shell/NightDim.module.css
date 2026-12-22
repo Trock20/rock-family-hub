@@ -1,0 +1,31 @@
+/* Night dimming overlay: a dark veil over the whole screen. */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  padding-bottom: max(28px, env(safe-area-inset-bottom));
+  background: rgba(0, 0, 0, var(--dim, 0.6));
+  opacity: 0;
+  pointer-events: none;
+  /* Brighten quickly on a tap; fade down slowly. */
+  transition: opacity 0.4s ease-out;
+}
+
+.overlay[data-dimmed] {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 2.5s ease-in;
+}
+
+.hint {
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 14px;
+  font-weight: 600;
+}

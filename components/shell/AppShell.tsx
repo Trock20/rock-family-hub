@@ -20,6 +20,7 @@ import { SECTIONS, sectionForPath, type SectionKey } from "@/lib/sections";
 import { useTheme } from "@/lib/useTheme";
 import Header from "./Header";
 import IdleReturn from "./IdleReturn";
+import NightDim from "./NightDim";
 import styles from "./AppShell.module.css";
 
 const ICONS: Record<SectionKey, ComponentType<{ size?: number }>> = {
@@ -42,6 +43,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className={styles.shell}>
       <IdleReturn />
+      <NightDim />
       <nav className={styles.rail} aria-label="Sections">
         <Link href="/" className={styles.logo} aria-label="Rock Family Hub: Month">
           <span className={styles.logoMark}>
