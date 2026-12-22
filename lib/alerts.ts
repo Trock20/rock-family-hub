@@ -33,7 +33,8 @@ const minutesOf = (time: string) => {
 
 /**
  * What needs attention right now, most urgent first:
- * overdue bills, events starting within the hour, today's chores, bills due soon.
+ * overdue bills, events starting within the hour, today's chores (including
+ * one-off jobs still waiting), bills due soon.
  */
 export function buildAlerts({
   today,
@@ -80,10 +81,16 @@ export function buildAlerts({
     const when = minutesOf(time) >= 17 * 60 ? `tonight ${formatTime(time)}` : formatTime(time);
     alerts.push({ id: `chore:${chore.id}:${today}`, text: `${chore.title} · ${when}`, tone: chore.who, href: "/chores" });
   }
-  const untimed = choresToday.filter((c) => !c.due_time);
+  // Untimed chores due today, plus one-off jobs not yet ticked (any tick at all
+  // means it's done: ticked today it's crossed out, earlier it has dropped off).
+  const everTicked = new Set(completions.map((c) => c.chore_id));
+  const oneOffs = chores.filter((c) => c.kind === "one_off" && !everTicked.has(c.id));
+  const untimed = [...choresToday.filter((c) => !c.due_time), ...oneOffs];
   if (untimed.length === 1) {
     const [chore] = untimed;
-    alerts.push({ id: `chore:${chore.id}:${today}`, text: `${chore.title} today`, tone: chore.who, href: "/chores" });
+    // A one-off job has no due day, so it isn't "today".
+    const text = chore.kind === "one_off" ? `To do: ${chore.title}` : `${chore.title} today`;
+    alerts.push({ id: `chore:${chore.id}:${today}`, text, tone: chore.who, href: "/chores" });
   } else if (untimed.length > 1) {
     alerts.push({
       // Changes as chores are ticked, so a dismissed count comes back if more appear.
