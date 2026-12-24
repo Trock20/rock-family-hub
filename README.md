@@ -42,6 +42,8 @@ Then `supabase/migrations/0006_bill_paid.sql`, which lets Bills' "Mark paid" be 
 
 Then `supabase/migrations/0007_event_end_date.sql`, which adds an end date for multi-day events (holidays, trips). The app needs it: run it before deploying this version.
 
+Then `supabase/migrations/0008_special_dates.sql`, which adds birthdays, anniversaries and other special dates (Victorian public holidays are worked out by the app). Until it's run, the calendar still works without special dates.
+
 ### 3. The household login
 
 1. Supabase → **Authentication → Users → Add user → Create new user**. Enter the household email and a password, and tick **Auto Confirm User**.

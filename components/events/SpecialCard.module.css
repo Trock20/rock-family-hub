@@ -1,0 +1,60 @@
+/* Special date card: neutral "paper" colour (no person colour); the icon carries the colour. */
+
+.card {
+  flex: none;
+  width: 100%;
+  min-height: var(--touch);
+  padding: 8px 12px;
+  border: 1px dashed var(--ring);
+  border-radius: 14px;
+  background: var(--special-soft);
+  color: var(--ink);
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+button.card:active {
+  filter: brightness(0.97);
+}
+
+.icon {
+  flex: none;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.words {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.text {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.kind {
+  margin-top: 1px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.card[data-compact] {
+  padding: 6px 8px;
+  gap: 6px;
+  border-radius: 12px;
+}
+
+.card[data-compact] .icon {
+  font-size: 16px;
+}
+
+.card[data-compact] .text {
+  font-size: 13px;
+}

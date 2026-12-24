@@ -6,6 +6,7 @@ import { fetchChoreBoard } from "@/lib/chores";
 import { todayKey } from "@/lib/dates";
 import { fetchEventsInRange } from "@/lib/events";
 import { fetchMealsInRange } from "@/lib/meals";
+import { fetchSpecialDates } from "@/lib/specialDates";
 import { describeLoadError, requireHousehold } from "@/lib/supabase/server";
 
 export default function TodayPage() {
@@ -22,11 +23,12 @@ async function TodayData() {
   const today = todayKey();
 
   // Each part loads on its own: one missing table doesn't blank the whole screen.
-  const [events, meals, board, bills] = await Promise.allSettled([
+  const [events, meals, board, bills, specials] = await Promise.allSettled([
     fetchEventsInRange(supabase, today, today),
     fetchMealsInRange(supabase, today, today),
     fetchChoreBoard(supabase, today),
     fetchBills(supabase, today),
+    fetchSpecialDates(supabase),
   ]);
 
   const errors: string[] = [];
@@ -42,6 +44,8 @@ async function TodayData() {
     meals: pick(meals, "meals", []),
     ...pick(board, "chores", { chores: [], completions: [] }),
     bills: pick(bills, "bills", []),
+    // Optional: if the special_dates table isn't there yet, Today still works.
+    specials: specials.status === "fulfilled" ? specials.value : [],
     errors,
   };
   return <TodayView initial={data} />;

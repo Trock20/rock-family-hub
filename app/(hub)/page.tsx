@@ -14,9 +14,9 @@ export default function MonthPage() {
 
 /** Loads this month's events on the server so the grid paints filled in. */
 async function MonthData() {
-  const { today, events, error } = await loadInitialEvents((today) => {
+  const { today, events, specials, error } = await loadInitialEvents((today) => {
     const days = monthGrid(monthOf(today));
     return [days[0], days[days.length - 1]];
   });
-  return <MonthView initialToday={today} initialEvents={events} initialError={error} />;
+  return <MonthView initialToday={today} initialEvents={events} initialSpecials={specials} initialError={error} />;
 }

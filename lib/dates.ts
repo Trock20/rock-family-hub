@@ -108,6 +108,13 @@ export function formatDayMonthShort(key: DateKey): string {
   return dayMonthShortFmt.format(parseKey(key));
 }
 
+const weekdayDayMonthFmt = fmt({ weekday: "short", day: "numeric", month: "short" });
+
+/** "Fri 1 Jan" */
+export function formatWeekdayDayMonth(key: DateKey): string {
+  return weekdayDayMonthFmt.format(parseKey(key)).replace(",", "");
+}
+
 /** "21 – 27 December 2026", or "28 December – 3 January 2027" across months. */
 export function formatWeekRange(weekKey: DateKey): string {
   const start = parseKey(weekKey);

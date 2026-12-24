@@ -1,0 +1,16 @@
+/* Special date sheet: day + month pickers and the optional year */
+
+.dateRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 14px;
+}
+
+.select {
+  cursor: pointer;
+}
+
+.year {
+  max-width: 220px;
+  font-variant-numeric: tabular-nums;
+}

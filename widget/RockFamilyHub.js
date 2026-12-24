@@ -20,7 +20,7 @@ const CACHE_NAME = "rock-family-hub-summary.json";
 const REFRESH_MINUTES = 15;
 const SUPPORTED_VERSION = 1;
 /** Shown in the in-app menu, so you can tell which copy a phone has. */
-const SCRIPT_VERSION = 3;
+const SCRIPT_VERSION = 4;
 
 // Colours from the app (light, dark).
 const C = {
@@ -172,6 +172,26 @@ function header(widget, data, stale) {
   text(h, data.date.short, { size: 15, weight: "bold" });
   h.addSpacer();
   text(h, stale ? `Offline · ${data.updatedAt}` : data.updatedAt, { size: 10, color: stale ? C.warn : C.muted });
+  specialLine(widget, data);
+}
+
+/** Today's birthdays, anniversaries and holidays (from summary v1's `special`, if any). */
+function specialsOf(data) {
+  return Array.isArray(data.special) ? data.special : [];
+}
+
+/** "🎂 Laura's birthday · turns 36 +1" under the date, when there's something special today. */
+function specialLine(widget, data, size = 11) {
+  const list = specialsOf(data);
+  if (list.length === 0) return false;
+  widget.addSpacer(2);
+  const first = list[0];
+  text(widget, `${first.icon} ${first.text}${list.length > 1 ? `  +${list.length - 1}` : ""}`, {
+    size,
+    weight: "semibold",
+    color: C.ink,
+  });
+  return true;
 }
 
 // --------------------------------------------------------------- sizes ------
@@ -245,7 +265,8 @@ function buildMedium(widget, data, stale) {
   // ---- Left: today's events
   const left = columns.addStack();
   left.layoutVertically();
-  const { shown, more } = eventsForRows(data, MEDIUM_EVENT_ROWS);
+  // One row fewer when the special-date line is showing under the date.
+  const { shown, more } = eventsForRows(data, specialsOf(data).length ? MEDIUM_EVENT_ROWS - 1 : MEDIUM_EVENT_ROWS);
   if (shown.length === 0) text(left, "Nothing on today", { size: 12, color: C.muted, lines: 2 });
   for (const e of shown) {
     const r = row(left, 5);
@@ -314,6 +335,10 @@ function buildLarge(widget, data, stale) {
   text(h, data.date.long, { size: 17, weight: "bold" });
   h.addSpacer();
   text(h, stale ? `Offline · ${data.updatedAt}` : data.updatedAt, { size: 10, color: stale ? C.warn : C.muted });
+  for (const s of specialsOf(data).slice(0, 2)) {
+    widget.addSpacer(2);
+    text(widget, `${s.icon} ${s.text}`, { size: 13, weight: "semibold" });
+  }
 
   section(widget, "Today");
   if (data.events.items.length === 0) text(widget, "Nothing on today", { size: 13, color: C.muted });
@@ -373,9 +398,15 @@ function buildAccessory(widget, family, data) {
     s.centerAlignText();
     return;
   }
-  // accessoryRectangular
-  text(widget, next ? `${next.time} · ${next.title}` : "Nothing else on today", { size: 13, weight: "semibold", color: plain });
-  text(widget, data.meals.dinner ? `Dinner: ${data.meals.dinner}` : "Dinner not planned", { size: 12, color: plain });
+  // accessoryRectangular (three lines: a special date takes the first when there is one)
+  const special = specialsOf(data)[0];
+  if (special) text(widget, `${special.icon} ${special.text}`, { size: 13, weight: "semibold", color: plain });
+  text(widget, next ? `${next.time} · ${next.title}` : "Nothing else on today", {
+    size: special ? 12 : 13,
+    weight: special ? "regular" : "semibold",
+    color: plain,
+  });
+  if (!special) text(widget, data.meals.dinner ? `Dinner: ${data.meals.dinner}` : "Dinner not planned", { size: 12, color: plain });
   text(widget, left > 0 ? `${left} chores left` : data.chores.total ? "Chores all done" : "No chores today", { size: 12, color: plain });
 }
 

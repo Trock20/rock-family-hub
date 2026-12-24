@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import Sheet, { DeleteButton, sheetStyles as sheet } from "@/components/sheet/Sheet";
 import WhoPicker from "@/components/WhoPicker";
+import KindSwitch from "./KindSwitch";
 import { melbourneNow, toInputTime, type DateKey } from "@/lib/dates";
 import { eventEnd, type CalendarEvent, type EventInput } from "@/lib/events";
 import type { WhoKey } from "@/lib/people";
@@ -16,6 +17,8 @@ type Props = {
   onClose: () => void;
   onSave: (input: EventInput, id?: string) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
+  /** For a new one: switch the sheet to a special date (birthday, anniversary…). */
+  onSwitchToSpecial?: () => void;
 };
 
 /** A sensible start time for a new event: next whole hour today, else 9 am. */
@@ -26,7 +29,7 @@ function defaultTime(date: DateKey, today: DateKey): string {
   return next < 9 ? "09:00" : `${String(next).padStart(2, "0")}:00`;
 }
 
-export default function EventSheet({ target, today, onClose, onSave, onDelete }: Props) {
+export default function EventSheet({ target, today, onClose, onSave, onDelete, onSwitchToSpecial }: Props) {
   const editing = target.mode === "edit" ? target.event : null;
   const id = useId();
 
@@ -113,6 +116,8 @@ export default function EventSheet({ target, today, onClose, onSave, onDelete }:
       onClose={onClose}
       onSubmit={submit}
     >
+      {onSwitchToSpecial && <KindSwitch value="event" onChange={onSwitchToSpecial} />}
+
       <label className={sheet.field}>
         <span className={sheet.label}>What</span>
         <input

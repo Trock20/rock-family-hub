@@ -36,6 +36,12 @@
   --p-dot: var(--danger);
 }
 
+.alert[data-tone="special"] {
+  --p-soft: var(--special-soft);
+  --p-text: var(--ink);
+  --p-dot: var(--ring);
+}
+
 .alert[data-tone="warn"] {
   --p-soft: var(--warn-soft);
   --p-text: var(--warn);

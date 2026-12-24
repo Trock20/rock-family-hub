@@ -47,6 +47,9 @@
   --family-soft: #e1ebfb;
   --family-text: #1e4fa3;
 
+  /* Special dates (birthdays, holidays): neutral paper, no person colour */
+  --special-soft: #f1ebe1;
+
   /* Due soon (amber); overdue uses --danger */
   --warn: #9a5b00;
   --warn-dot: #d98a06;
@@ -95,6 +98,7 @@
   --family-text: #a9c6f5;
   --warn: #f6cd7d;
   --warn-soft: rgba(217, 138, 6, 0.26);
+  --special-soft: #332d27;
 }
 
 /*

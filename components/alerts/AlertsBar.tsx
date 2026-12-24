@@ -7,6 +7,7 @@ import { buildAlerts, fetchBillsDue, type Alert, type BillDue } from "@/lib/aler
 import { fetchChoreBoard, type Chore, type ChoreCompletion } from "@/lib/chores";
 import { melbourneNow, type DateKey } from "@/lib/dates";
 import { fetchEventsInRange, type CalendarEvent } from "@/lib/events";
+import { fetchSpecialDates, type SpecialDate } from "@/lib/specialDates";
 import { createClient } from "@/lib/supabase/client";
 import { useMinute } from "@/lib/useClock";
 import { useLiveTable } from "@/lib/useLiveTable";
@@ -18,9 +19,13 @@ type Data = {
   chores: Chore[];
   completions: ChoreCompletion[];
   bills: BillDue[];
+  specials: SpecialDate[];
 };
 
 const DISMISSED_KEY = "rfh-dismissed-alerts";
+
+/** Alert tones that aren't a person's colour. */
+const TONES = new Set<string>(["warn", "danger", "special"]);
 
 /** Dismissals are per device and per day: { alertId: day }. Old days are dropped. */
 function readDismissed(today: DateKey): Set<string> {
@@ -42,7 +47,7 @@ function writeDismissed(ids: Set<string>, today: DateKey) {
 
 /**
  * The strip of alerts under the header: events starting soon, today's chores,
- * and bills due or overdue. Tap View to jump there, × to hide it for today.
+ * bills due or overdue, and birthdays/anniversaries (a week ahead and on the day). Tap View to jump there, × to hide it for today.
  */
 export default function AlertsBar() {
   const minute = useMinute();
@@ -56,10 +61,11 @@ export default function AlertsBar() {
   const load = useCallback(
     async (day: DateKey) => {
       // Each part is optional: a missing table or a blip just leaves that part out.
-      const [events, board, bills] = await Promise.allSettled([
+      const [events, board, bills, specials] = await Promise.allSettled([
         fetchEventsInRange(supabase, day, day),
         fetchChoreBoard(supabase, day),
         fetchBillsDue(supabase, day),
+        fetchSpecialDates(supabase),
       ]);
       setData((prev) => ({
         day,
@@ -67,6 +73,7 @@ export default function AlertsBar() {
         chores: board.status === "fulfilled" ? board.value.chores : (prev?.chores ?? []),
         completions: board.status === "fulfilled" ? board.value.completions : (prev?.completions ?? []),
         bills: bills.status === "fulfilled" ? bills.value : (prev?.bills ?? []),
+        specials: specials.status === "fulfilled" ? specials.value : (prev?.specials ?? []),
       }));
     },
     [supabase],
@@ -95,6 +102,7 @@ export default function AlertsBar() {
   useLiveTable(supabase, "chores", live);
   useLiveTable(supabase, "chore_completions", live);
   useLiveTable(supabase, "bills", live);
+  useLiveTable(supabase, "special_dates", live);
 
   if (!now || !today || !data) return null;
 
@@ -112,6 +120,7 @@ export default function AlertsBar() {
     chores: data.chores,
     completions: data.completions,
     bills: data.bills,
+    specials: data.specials,
   }).filter((a) => !hidden.has(a.id));
 
   const dismiss = (id: string) => {
@@ -133,8 +142,8 @@ export function AlertsList({ alerts, onDismiss }: { alerts: Alert[]; onDismiss: 
         <li
           key={alert.id}
           className={styles.alert}
-          data-who={alert.tone === "warn" || alert.tone === "danger" ? undefined : alert.tone}
-          data-tone={alert.tone === "warn" || alert.tone === "danger" ? alert.tone : undefined}
+          data-who={TONES.has(alert.tone) ? undefined : alert.tone}
+          data-tone={TONES.has(alert.tone) ? alert.tone : undefined}
         >
           <span className={styles.dot} aria-hidden="true" />
           <span className={styles.text}>{alert.text}</span>

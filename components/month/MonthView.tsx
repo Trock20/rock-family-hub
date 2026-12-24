@@ -1,7 +1,9 @@
 "use client";
 
 import { Fragment, useMemo, useState } from "react";
-import EventSheet, { type SheetTarget } from "@/components/events/EventSheet";
+import CalendarSheet, { type CalendarSheetTarget } from "@/components/events/CalendarSheet";
+import SpecialCard from "@/components/events/SpecialCard";
+import { useSpecialDates } from "@/components/events/useSpecialDates";
 import { useCalendarEvents } from "@/components/events/useCalendarEvents";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
 import {
@@ -18,6 +20,7 @@ import { WHO_LABEL } from "@/lib/people";
 import { eventsOnDays, layoutSpans } from "@/lib/spans";
 import { useSwipe } from "@/lib/useSwipe";
 import { useIdleReset } from "@/lib/kiosk";
+import { marksOn, type SpecialDate, type SpecialInput } from "@/lib/specialDates";
 import { useToday } from "@/lib/useToday";
 import styles from "./MonthView.module.css";
 
@@ -26,17 +29,20 @@ const MAX_PILLS = 2;
 export default function MonthView({
   initialToday,
   initialEvents,
+  initialSpecials,
   initialError,
 }: {
   initialToday: DateKey;
   initialEvents: CalendarEvent[];
+  initialSpecials: SpecialDate[];
   initialError: string | null;
 }) {
   const today = useToday(initialToday);
 
   const [month, setMonth] = useState<DateKey>(() => monthOf(initialToday));
   const [selected, setSelected] = useState<DateKey>(initialToday);
-  const [sheet, setSheet] = useState<SheetTarget | null>(null);
+  const [sheet, setSheet] = useState<CalendarSheetTarget | null>(null);
+  const special = useSpecialDates(initialSpecials);
 
   // At midnight, if the old "today" was selected, move along with the clock.
   const [lastToday, setLastToday] = useState(today);
@@ -74,6 +80,16 @@ export default function MonthView({
     setSheet(null);
   };
 
+  const saveSpecial = async (input: SpecialInput, id?: string) => {
+    await special.save(input, id);
+    setSheet(null);
+  };
+
+  const deleteSpecial = async (id: string) => {
+    await special.remove(id);
+    setSheet(null);
+  };
+
   const goToday = () => {
     showMonth(monthOf(today));
     setSelected(today);
@@ -89,11 +105,16 @@ export default function MonthView({
   const swipe = useSwipe((direction) => showMonth(addMonths(month, direction === "left" ? 1 : -1)));
 
   const selectedEvents = byDate[selected] ?? [];
+  const selectedMarks = marksOn(selected, special.specials);
 
-  // Week rows, each with its multi-day bars laid out in lanes.
+  // Week rows, each with its multi-day bars laid out in lanes, and whether it has special dates.
   const weeks = Array.from({ length: days.length / 7 }, (_, w) => {
     const week = days.slice(w * 7, w * 7 + 7);
-    return { week, segments: layoutSpans(eventsOnDays(byDate, week), week).segments };
+    return {
+      week,
+      segments: layoutSpans(eventsOnDays(byDate, week), week).segments,
+      markRow: week.some((d) => marksOn(d, special.specials).length > 0),
+    };
   });
   const thisMonth = month.slice(0, 7);
 
@@ -144,16 +165,21 @@ export default function MonthView({
           style={{ "--weeks": days.length / 7 } as React.CSSProperties}
           {...swipe}
         >
-          {weeks.map(({ week, segments }, w) => (
+          {weeks.map(({ week, segments, markRow }, w) => {
+            // A week with a special date gives its top slot to a row of special-date labels.
+            const slots = MAX_PILLS - (markRow ? 1 : 0);
+            return (
             <Fragment key={week[0]}>
               {week.map((key, col) => {
                 const dayEvents = byDate[key] ?? [];
-                // Bars covering this day take the top slots; one-day events fill what's left.
+                const marks = marksOn(key, special.specials);
+                const markTitle = marks.map((m) => `${m.icon} ${m.text}`).join("\n");
+                // Bars covering this day take the next slots; one-day events fill what's left.
                 const covering = segments.filter((s) => s.start <= col && col <= s.end);
-                const barSlots = covering.reduce((n, s) => (s.lane < MAX_PILLS ? Math.max(n, s.lane + 1) : n), 0);
-                const hiddenBars = covering.filter((s) => s.lane >= MAX_PILLS).length;
+                const barSlots = covering.reduce((n, s) => (s.lane < slots ? Math.max(n, s.lane + 1) : n), 0);
+                const hiddenBars = covering.filter((s) => s.lane >= slots).length;
                 const singles = dayEvents.filter((e) => !isMultiDay(e));
-                const shown = singles.slice(0, MAX_PILLS - barSlots);
+                const shown = singles.slice(0, slots - barSlots);
                 const extra = singles.length - shown.length + hiddenBars;
                 const inMonth = key.startsWith(thisMonth);
                 const isToday = key === today;
@@ -172,7 +198,25 @@ export default function MonthView({
                     }`}
                     onClick={() => setSelected(key)}
                   >
-                    <span className={styles.num}>{Number(key.slice(8))}</span>
+                    <span className={styles.dayTop}>
+                      <span className={styles.num}>{Number(key.slice(8))}</span>
+                      {/* Phones: just the icons beside the day number. */}
+                      {marks.length > 0 && (
+                        <span className={styles.markIcons} aria-hidden="true">
+                          {marks.slice(0, 2).map((m) => m.icon).join("")}
+                        </span>
+                      )}
+                    </span>
+                    {markRow &&
+                      (marks[0] ? (
+                        <span className={styles.markRow} title={markTitle}>
+                          <span aria-hidden="true">{marks[0].icon}</span>
+                          <span className={styles.markText}>{marks[0].label}</span>
+                          {marks.length > 1 && <span className={styles.markMore}>+{marks.length - 1}</span>}
+                        </span>
+                      ) : (
+                        <span className={styles.slot} data-mark-row aria-hidden="true" />
+                      ))}
                     {Array.from({ length: barSlots }, (_, i) => (
                       <span key={`slot-${i}`} className={styles.slot} aria-hidden="true" />
                     ))}
@@ -191,7 +235,7 @@ export default function MonthView({
                 );
               })}
               {segments
-                .filter((s) => s.lane < MAX_PILLS)
+                .filter((s) => s.lane < slots)
                 .map((s) => (
                   // Drawn over the day cells; taps fall through to the day underneath.
                   <span
@@ -205,6 +249,7 @@ export default function MonthView({
                         gridRow: w + 1,
                         gridColumn: `${s.start + 1} / ${s.end + 2}`,
                         "--lane": s.lane,
+                        "--mark-row": markRow ? 1 : 0,
                       } as React.CSSProperties
                     }
                     aria-hidden="true"
@@ -213,7 +258,8 @@ export default function MonthView({
                   </span>
                 ))}
             </Fragment>
-          ))}
+            );
+          })}
         </div>
       </section>
 
@@ -223,7 +269,10 @@ export default function MonthView({
           {formatLongDay(selected)}
         </h2>
         <div className={styles.eventList}>
-          {selectedEvents.length === 0 && <p className={styles.empty}>Nothing planned yet.</p>}
+          {selectedMarks.map((m) => (
+            <SpecialCard key={m.key} mark={m} onEdit={(s) => setSheet({ mode: "special-edit", special: s })} />
+          ))}
+          {selectedEvents.length === 0 && selectedMarks.length === 0 && <p className={styles.empty}>Nothing planned yet.</p>}
           {selectedEvents.map((e) => (
             <button
               key={e.id}
@@ -250,13 +299,14 @@ export default function MonthView({
       </aside>
 
       {sheet && (
-        <EventSheet
-          key={sheet.mode === "edit" ? sheet.event.id : `new-${sheet.date}`}
+        <CalendarSheet
           target={sheet}
           today={today}
-          onClose={() => setSheet(null)}
-          onSave={saveEvent}
-          onDelete={deleteEvent}
+          onChange={setSheet}
+          onSaveEvent={saveEvent}
+          onDeleteEvent={deleteEvent}
+          onSaveSpecial={saveSpecial}
+          onDeleteSpecial={deleteSpecial}
         />
       )}
     </div>

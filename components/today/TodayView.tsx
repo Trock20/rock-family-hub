@@ -4,7 +4,10 @@ import Link from "next/link";
 import { useState } from "react";
 import { useBills } from "@/components/bills/useBills";
 import { useChores } from "@/components/chores/useChores";
-import EventSheet, { type SheetTarget } from "@/components/events/EventSheet";
+import CalendarSheet, { type CalendarSheetTarget } from "@/components/events/CalendarSheet";
+import SpecialCard from "@/components/events/SpecialCard";
+import { useSpecialDates } from "@/components/events/useSpecialDates";
+import { marksOn, type SpecialDate, type SpecialInput } from "@/lib/specialDates";
 import { useCalendarEvents } from "@/components/events/useCalendarEvents";
 import { CheckIcon } from "@/components/icons";
 import { useMealPlan } from "@/components/meals/useMealPlan";
@@ -25,6 +28,7 @@ export type TodayData = {
   chores: Chore[];
   completions: ChoreCompletion[];
   bills: Bill[];
+  specials: SpecialDate[];
   errors: string[];
 };
 
@@ -55,7 +59,8 @@ export default function TodayView({ initial }: { initial: TodayData }) {
   });
   const bills = useBills({ initialBills: initial.bills, initialError: null, today });
 
-  const [sheet, setSheet] = useState<SheetTarget | null>(null);
+  const [sheet, setSheet] = useState<CalendarSheetTarget | null>(null);
+  const special = useSpecialDates(initial.specials);
   useIdleReset(() => setSheet(null));
 
   const todaysEvents = events.byDate[today] ?? [];
@@ -109,6 +114,15 @@ export default function TodayView({ initial }: { initial: TodayData }) {
     await events.remove(id);
     setSheet(null);
   };
+  const saveSpecial = async (input: SpecialInput, id?: string) => {
+    await special.save(input, id);
+    setSheet(null);
+  };
+  const deleteSpecial = async (id: string) => {
+    await special.remove(id);
+    setSheet(null);
+  };
+  const todaysMarks = marksOn(today, special.specials);
 
   return (
     <div className={styles.layout}>
@@ -132,8 +146,15 @@ export default function TodayView({ initial }: { initial: TodayData }) {
               + Add event
             </button>
           </div>
+          {todaysMarks.length > 0 && (
+            <div className={styles.specials}>
+              {todaysMarks.map((m) => (
+                <SpecialCard key={m.key} mark={m} onEdit={(s) => setSheet({ mode: "special-edit", special: s })} />
+              ))}
+            </div>
+          )}
           {todaysEvents.length === 0 ? (
-            <p className={styles.empty}>Nothing on today.</p>
+            <p className={styles.empty}>{todaysMarks.length ? "No events today." : "Nothing on today."}</p>
           ) : (
             <ul className={styles.events}>
               {todaysEvents.map((e) => (
@@ -235,13 +256,14 @@ export default function TodayView({ initial }: { initial: TodayData }) {
       </div>
 
       {sheet && (
-        <EventSheet
-          key={sheet.mode === "edit" ? sheet.event.id : `new-${sheet.date}`}
+        <CalendarSheet
           target={sheet}
           today={today}
-          onClose={() => setSheet(null)}
-          onSave={saveEvent}
-          onDelete={deleteEvent}
+          onChange={setSheet}
+          onSaveEvent={saveEvent}
+          onDeleteEvent={deleteEvent}
+          onSaveSpecial={saveSpecial}
+          onDeleteSpecial={deleteSpecial}
         />
       )}
     </div>

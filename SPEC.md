@@ -27,12 +27,15 @@ App accent (primary buttons, "paid" state): #0F766E. Month and Week event pills 
 1. **Month – home/default.** App opens here and returns here after idle. Monday-start grid, up to 2 event pills per day + "+N more", prev/next/today buttons, tap a day → side panel listing that day's events with "Add event".
 2. **Today:** today's events, chores due today, tonight's dinner, bills due soon.
 3. **Week:** Mon–Sun columns, tap empty space to add, tap an event to edit.
-
-Multi-day all-day events (holidays, trips) have a start and end date and show as one bar spanning the days on Month and Week (on phones, Week shows a "Day 2 of 5" card in each day); Today and the widget show "Day 2 of 5".
 4. **Shopping:** shared list, large tick-offs, "Got it" section with Clear, quick-add chips.
 5. **Meals:** 7-day dinner plan, optional ingredients per meal, select ingredients → "Add to shopping list".
 6. **Chores:** scheduled (daily / weekly / fortnightly, e.g. bins alternating recycling and general) and one-off; assigned to a person or shared (family).
 7. **Bills:** name, amount, due date, repeat; "Mark paid" rolls to the next due date; overdue = red, due within 7 days = amber.
+
+Multi-day all-day events (holidays, trips) have a start and end date and show as one bar spanning the days on Month and Week (on phones, Week shows a "Day 2 of 5" card in each day); Today and the widget show "Day 2 of 5".
+
+## Special dates
+Birthdays 🎂, anniversaries 🥂 and other dates ⭐ that need no person or time, added via "+ Add event" → Special date. Most repeat every year (an "Other" date can be once only); an optional year gives "Laura turns 36" / "10 years". Victorian public holidays 🇦🇺 are added automatically (not the Friday before the AFL Grand Final, which is set each year: add it as an Other date). Neutral paper colour, never a person's colour. Month shows them in a label row at the top of the week's day cells (icons beside the number on phones); Week, Today and the day panel show cards; the widget shows today's under the date. Reminders in the alerts banner 7 days before and on the day (not for public holidays).
 
 ## Alerts banner (top of screen)
 Bins the night before, events within the next hour, bills due/overdue, chores left today. Tap → jumps to the item. Dismissed alerts reappear only if the item is still outstanding. No phone notifications in v1.

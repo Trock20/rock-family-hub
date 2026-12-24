@@ -14,9 +14,9 @@ export default function WeekPage() {
 
 /** Loads this week's events on the server so the columns paint filled in. */
 async function WeekData() {
-  const { today, events, error } = await loadInitialEvents((today) => {
+  const { today, events, specials, error } = await loadInitialEvents((today) => {
     const monday = weekOf(today);
     return [monday, addDays(monday, 6)];
   });
-  return <WeekView initialToday={today} initialEvents={events} initialError={error} />;
+  return <WeekView initialToday={today} initialEvents={events} initialSpecials={specials} initialError={error} />;
 }

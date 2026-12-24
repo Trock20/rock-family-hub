@@ -7,6 +7,7 @@ import { addDays, formatLongDay, formatTime, melbourneNow, parseKey } from "./da
 import { compareEvents, eventWhenLabel, fetchEventsInRange, occursOn } from "./events";
 import { fetchMealsInRange, mealKey } from "./meals";
 import { WHO_COLOUR, WHO_LABEL } from "./people";
+import { fetchSpecialDates, marksOn, type SpecialDate } from "./specialDates";
 
 /**
  * Today at a glance for the Scriptable widget (GET /api/summary).
@@ -50,9 +51,11 @@ export type SummaryV1 = {
     items: { name: string; amount: string; label: string; tone: "overdue" | "soon" }[];
     more: number;
   };
-  alerts: { text: string; tone: "danger" | "warn" | "person"; colour: string }[];
+  /** Birthdays, anniversaries, other special dates and public holidays today. */
+  special: { icon: string; text: string; kind: "birthday" | "anniversary" | "other" | "holiday" }[];
+  alerts: { text: string; tone: "danger" | "warn" | "person" | "special"; colour: string }[];
   /** Parts that couldn't be loaded this time (the rest is still accurate). */
-  missing: ("events" | "meals" | "chores" | "bills")[];
+  missing: ("events" | "meals" | "chores" | "bills" | "special")[];
 };
 
 type SummaryEvent = {
@@ -67,6 +70,7 @@ type SummaryEvent = {
 const LIMIT = { events: 6, chores: 6, bills: 4, alerts: 5 };
 const DANGER = "#B42318";
 const WARN = "#D98A06";
+const SPECIAL = "#6B6158";
 
 const shortDate = new Intl.DateTimeFormat("en-AU", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
 
@@ -80,11 +84,12 @@ export async function buildSummary(supabase: SupabaseClient, now: Date): Promise
   const today = clock.key;
   const nowMinutes = clock.hour * 60 + clock.minute;
 
-  const [eventsResult, mealsResult, boardResult, billsResult] = await Promise.allSettled([
+  const [eventsResult, mealsResult, boardResult, billsResult, specialResult] = await Promise.allSettled([
     fetchEventsInRange(supabase, today, today),
     fetchMealsInRange(supabase, today, today),
     fetchChoreBoard(supabase, today),
     fetchBills(supabase, today),
+    fetchSpecialDates(supabase),
   ]);
   const missing: SummaryV1["missing"] = [];
   const value = <T,>(r: PromiseSettledResult<T>, part: SummaryV1["missing"][number], fallback: T): T => {
@@ -96,6 +101,7 @@ export async function buildSummary(supabase: SupabaseClient, now: Date): Promise
   const meals = value(mealsResult, "meals", []);
   const { chores, completions } = value(boardResult, "chores", { chores: [], completions: [] });
   const bills = value(billsResult, "bills", [] as Bill[]);
+  const specials = value(specialResult, "special", [] as SpecialDate[]);
 
   // Events, in the same order as the app (all-day first, then by time).
   const todays = events.filter((e) => occursOn(e, today)).sort(compareEvents);
@@ -138,7 +144,8 @@ export async function buildSummary(supabase: SupabaseClient, now: Date): Promise
           : formatDueDate(b.due_date);
 
   // Alerts: the same list as the banner in the app.
-  const alerts = buildAlerts({ today, nowMinutes, events, chores, completions, bills }).map((a) => {
+  const alerts = buildAlerts({ today, nowMinutes, events, chores, completions, bills, specials }).map((a) => {
+    if (a.tone === "special") return { text: a.text, tone: "special" as const, colour: SPECIAL };
     if (a.tone === "danger") return { text: a.text, tone: "danger" as const, colour: DANGER };
     if (a.tone === "warn") return { text: a.text, tone: "warn" as const, colour: WARN };
     return { text: a.text, tone: "person" as const, colour: WHO_COLOUR[a.tone] };
@@ -184,6 +191,7 @@ export async function buildSummary(supabase: SupabaseClient, now: Date): Promise
       })),
       more: Math.max(0, soon.length - LIMIT.bills),
     },
+    special: marksOn(today, specials).map((m) => ({ icon: m.icon, text: m.text, kind: m.kind })),
     alerts: alerts.slice(0, LIMIT.alerts),
     missing,
   };

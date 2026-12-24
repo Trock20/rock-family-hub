@@ -137,7 +137,53 @@
   border-color: var(--ink);
 }
 
+/* Day number row (phones also show special-date icons here). */
+.dayTop {
+  flex: none;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.markIcons {
+  display: none;
+  font-size: 11px;
+}
+
+/* A week with special dates: their labels take the first slot ("🎂 Zoe +1"). */
+.markRow {
+  flex: none;
+  height: var(--slot-h);
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 6px 0 4px;
+  border-radius: 6px;
+  background: var(--special-soft);
+  font-size: 11.5px;
+  line-height: var(--slot-h);
+}
+
+.markText {
+  min-width: 0;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.markMore {
+  flex: none;
+  font-weight: 700;
+  color: var(--muted);
+}
+
 .num {
+  flex: none;
   width: 26px;
   height: 26px;
   flex: none;
@@ -186,7 +232,12 @@
   align-self: start;
   z-index: 1;
   height: var(--slot-h);
-  margin: calc(var(--slot-top) + var(--lane) * (var(--slot-h) + var(--slot-gap))) var(--cell-inset) 0;
+  /* Down one slot in weeks whose first slot holds special-date labels (--mark-on is 0 on phones). */
+  margin: calc(
+      var(--slot-top) +
+        (var(--lane) + var(--mark-row, 0) * var(--mark-on, 1)) * (var(--slot-h) + var(--slot-gap))
+    )
+    var(--cell-inset) 0;
   padding: 0 8px;
   border-radius: 6px;
   background: var(--p-soft);
@@ -360,6 +411,7 @@
     --cell-inset: 5px; /* 2px border + 3px padding */
     --slot-top: 32px; /* inset + 24px day number + 3px gap */
     --slot-h: 6px;
+    --mark-on: 0; /* no special-date label row on phones; icons sit by the number instead */
 
     flex: none;
     grid-template-rows: none;
@@ -376,6 +428,21 @@
     width: 24px;
     height: 24px;
     font-size: 12px;
+  }
+
+  /* Phones: special-date icons beside the day number instead of a label row. */
+  .dayTop {
+    height: 24px;
+    gap: 1px;
+  }
+
+  .markIcons {
+    display: inline;
+  }
+
+  .markRow,
+  .slot[data-mark-row] {
+    display: none;
   }
 
   .pill,

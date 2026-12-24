@@ -1,7 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import EventSheet, { type SheetTarget } from "@/components/events/EventSheet";
+import CalendarSheet, { type CalendarSheetTarget } from "@/components/events/CalendarSheet";
+import SpecialCard from "@/components/events/SpecialCard";
+import { useSpecialDates } from "@/components/events/useSpecialDates";
 import { useCalendarEvents } from "@/components/events/useCalendarEvents";
 import WeekNav from "@/components/WeekNav";
 import { addDays, formatDayMonthShort, formatLongDay, weekDays, weekOf, WEEKDAYS_SHORT, type DateKey } from "@/lib/dates";
@@ -10,21 +12,25 @@ import { WHO_LABEL } from "@/lib/people";
 import { eventsOnDays, layoutSpans } from "@/lib/spans";
 import { useSwipe } from "@/lib/useSwipe";
 import { useIdleReset } from "@/lib/kiosk";
+import { marksOn, type SpecialDate, type SpecialInput } from "@/lib/specialDates";
 import { useToday } from "@/lib/useToday";
 import styles from "./WeekView.module.css";
 
 export default function WeekView({
   initialToday,
   initialEvents,
+  initialSpecials,
   initialError,
 }: {
   initialToday: DateKey;
   initialEvents: CalendarEvent[];
+  initialSpecials: SpecialDate[];
   initialError: string | null;
 }) {
   const today = useToday(initialToday);
   const [week, setWeek] = useState<DateKey>(() => weekOf(initialToday));
-  const [sheet, setSheet] = useState<SheetTarget | null>(null);
+  const [sheet, setSheet] = useState<CalendarSheetTarget | null>(null);
+  const special = useSpecialDates(initialSpecials);
 
   // When Sunday rolls over to Monday, follow along if the old week was showing.
   const [lastToday, setLastToday] = useState(today);
@@ -62,6 +68,16 @@ export default function WeekView({
 
   const deleteEvent = async (id: string) => {
     await remove(id);
+    setSheet(null);
+  };
+
+  const saveSpecial = async (input: SpecialInput, id?: string) => {
+    await special.save(input, id);
+    setSheet(null);
+  };
+
+  const deleteSpecial = async (id: string) => {
+    await special.remove(id);
     setSheet(null);
   };
 
@@ -109,6 +125,14 @@ export default function WeekView({
                   if (e.target === e.currentTarget) addHere();
                 }}
               >
+                {marksOn(key, special.specials).map((m) => (
+                  <SpecialCard
+                    key={m.key}
+                    mark={m}
+                    compact
+                    onEdit={(s) => setSheet({ mode: "special-edit", special: s })}
+                  />
+                ))}
                 {dayEvents.map((e) => (
                   <button
                     key={e.id}
@@ -152,13 +176,14 @@ export default function WeekView({
       </div>
 
       {sheet && (
-        <EventSheet
-          key={sheet.mode === "edit" ? sheet.event.id : `new-${sheet.date}`}
+        <CalendarSheet
           target={sheet}
           today={today}
-          onClose={() => setSheet(null)}
-          onSave={saveEvent}
-          onDelete={deleteEvent}
+          onChange={setSheet}
+          onSaveEvent={saveEvent}
+          onDeleteEvent={deleteEvent}
+          onSaveSpecial={saveSpecial}
+          onDeleteSpecial={deleteSpecial}
         />
       )}
     </div>
