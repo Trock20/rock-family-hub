@@ -9,6 +9,7 @@ import {
   QUICK_COLUMNS,
   type QuickOption,
 } from "@/lib/shopping";
+import { planMove } from "@/lib/order";
 import { createClient } from "@/lib/supabase/client";
 import { applyRowChange, useLiveTable } from "@/lib/useLiveTable";
 
@@ -99,5 +100,33 @@ export function useQuickOptions(initialOptions: QuickOption[] | null) {
     [saved, supabase],
   );
 
-  return { options: list, saved, error, addOption, removeOption };
+  /** Drag-and-drop in Edit mode: move a chip to where another chip was. */
+  const moveOption = useCallback(
+    async (activeId: string, overId: string) => {
+      if (!saved) return;
+      const plan = planMove(list, activeId, overId);
+      if (!plan) return;
+      const changes = plan.kind === "one" ? { [plan.id]: plan.position } : plan.positions;
+      const before = options;
+      setOptions((prev) => {
+        const next = { ...prev };
+        for (const [id, position] of Object.entries(changes)) if (next[id]) next[id] = { ...next[id], position };
+        return next;
+      });
+      const results = await Promise.all(
+        Object.entries(changes).map(([id, position]) =>
+          supabase.from("quick_add_items").update({ position }).eq("id", id),
+        ),
+      );
+      if (results.some((r) => r.error)) {
+        setOptions(before);
+        setError("Couldn't save the new order. Try again.");
+      } else {
+        setError(null);
+      }
+    },
+    [list, options, saved, supabase],
+  );
+
+  return { options: list, saved, error, addOption, removeOption, moveOption };
 }

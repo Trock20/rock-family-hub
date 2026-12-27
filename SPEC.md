@@ -27,7 +27,7 @@ App accent (primary buttons, "paid" state): #0F766E. Month and Week event pills 
 1. **Month – home/default.** App opens here and returns here after idle. Monday-start grid, up to 2 event pills per day + "+N more", prev/next/today buttons, tap a day → side panel listing that day's events with "Add event".
 2. **Today:** today's events, chores due today, tonight's dinner, bills due soon.
 3. **Week:** Mon–Sun columns, tap empty space to add, tap an event to edit.
-4. **Shopping:** shared list, large tick-offs, "Got it" section with Clear, quick-add chips.
+4. **Shopping:** shared list, large tick-offs, "Got it" section with Clear, quick-add chips. New items go on top; drag the ≡ handle to reorder the list; in quick-add Edit mode, drag chips to reorder and tap × to remove.
 5. **Meals:** 7-day dinner plan, optional ingredients per meal, select ingredients → "Add to shopping list".
 6. **Chores:** scheduled (daily / weekly / fortnightly, e.g. bins alternating recycling and general) and one-off; assigned to a person or shared (family).
 7. **Bills:** name, amount, due date, repeat; "Mark paid" rolls to the next due date; overdue = red, due within 7 days = amber.

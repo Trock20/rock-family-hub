@@ -107,6 +107,13 @@ export const CloseIcon = (p: IconProps) => (
   </Icon>
 );
 
+/** Drag handle (three lines). */
+export const GripIcon = (p: IconProps) => (
+  <Icon strokeWidth={2.2} {...p}>
+    <path d="M5 8h14M5 12h14M5 16h14" />
+  </Icon>
+);
+
 export const CheckIcon = (p: IconProps) => (
   <Icon strokeWidth={3.5} {...p}>
     <path d="M5 12.5l4.5 4.5L19 7.5" />

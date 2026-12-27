@@ -1,7 +1,9 @@
 "use client";
 
+import { restrictToParentElement, restrictToVerticalAxis } from "@dnd-kit/modifiers";
+import { rectSortingStrategy, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { useEffect, useRef, useState } from "react";
-import { CheckIcon, CloseIcon } from "@/components/icons";
+import { CheckIcon } from "@/components/icons";
 import {
   itemKey,
   MAX_ITEM_LENGTH,
@@ -10,6 +12,7 @@ import {
   type ShoppingItem,
 } from "@/lib/shopping";
 import { useIdleReset } from "@/lib/kiosk";
+import { SortableArea, SortableChip, SortableRow } from "./Sortable";
 import styles from "./ShoppingView.module.css";
 import { useQuickOptions } from "./useQuickOptions";
 import { useShoppingList } from "./useShoppingList";
@@ -24,7 +27,7 @@ export default function ShoppingView({
   initialOptions: QuickOption[] | null;
   initialError: string | null;
 }) {
-  const { toBuy, got, error, add, setDone, clearGot } = useShoppingList(initialItems, initialError);
+  const { toBuy, got, error, add, setDone, clearGot, move } = useShoppingList(initialItems, initialError);
   const quick = useQuickOptions(initialOptions);
   const [editingQuick, setEditingQuick] = useState(false);
   const [newOption, setNewOption] = useState<string | null>(null); // null = form closed
@@ -125,26 +128,33 @@ export default function ShoppingView({
           {toBuy.length === 0 ? (
             <p className={styles.empty}>Nothing on the list. Add something above or tap a quick add.</p>
           ) : (
-            <ul className={styles.list}>
-              {toBuy.map((item) => (
-                <li
-                  // A fresh key re-mounts the row, so the highlight replays on a repeat add.
-                  key={flash?.id === item.id ? `${item.id}-${flash.n}` : item.id}
-                  data-flash={flash?.id === item.id || undefined}
-                  className={styles.row}
-                >
-                  <button
-                    type="button"
-                    className={styles.tick}
-                    onClick={() => void setDone(item, true)}
-                    aria-label={`Got ${item.name}`}
+            <SortableArea
+              ids={toBuy.map((i) => i.id)}
+              strategy={verticalListSortingStrategy}
+              modifiers={[restrictToVerticalAxis, restrictToParentElement]}
+              onMove={(activeId, overId) => void move(activeId, overId)}
+            >
+              <ul className={styles.list}>
+                {toBuy.map((item) => (
+                  <SortableRow
+                    key={item.id}
+                    id={item.id}
+                    name={item.name}
+                    flash={flash?.id === item.id ? (flash.n % 2 ? "a" : "b") : undefined}
                   >
-                    <span className={styles.circle} />
-                  </button>
-                  <span className={styles.name}>{item.name}</span>
-                </li>
-              ))}
-            </ul>
+                    <button
+                      type="button"
+                      className={styles.tick}
+                      onClick={() => void setDone(item, true)}
+                      aria-label={`Got ${item.name}`}
+                    >
+                      <span className={styles.circle} />
+                    </button>
+                    <span className={styles.name}>{item.name}</span>
+                  </SortableRow>
+                ))}
+              </ul>
+            </SortableArea>
           )}
 
           {got.length > 0 && (
@@ -197,24 +207,24 @@ export default function ShoppingView({
           )}
         </div>
 
-        {editingQuick && <p className={styles.hint}>Tap an option to remove it from quick add.</p>}
+        {editingQuick && <p className={styles.hint}>Drag an option to move it. Tap × to remove it.</p>}
 
+        {editingQuick ? (
+          <SortableArea
+            ids={quick.options.map((o) => o.id)}
+            strategy={rectSortingStrategy}
+            modifiers={[restrictToParentElement]}
+            onMove={(activeId, overId) => void quick.moveOption(activeId, overId)}
+          >
+            <div className={styles.chips}>
+              {quick.options.map((option) => (
+                <SortableChip key={option.id} option={option} onRemove={(o) => void quick.removeOption(o)} />
+              ))}
+            </div>
+          </SortableArea>
+        ) : (
         <div className={styles.chips}>
           {quick.options.map((option) => {
-            if (editingQuick) {
-              return (
-                <button
-                  key={option.id}
-                  type="button"
-                  className={styles.chip}
-                  data-remove
-                  onClick={() => void quick.removeOption(option)}
-                  aria-label={`Remove ${option.name} from quick add`}
-                >
-                  {option.name} <CloseIcon size={14} />
-                </button>
-              );
-            }
             const on = onList.has(itemKey(option.name));
             return (
               <button
@@ -230,12 +240,13 @@ export default function ShoppingView({
             );
           })}
 
-          {quick.saved && !editingQuick && newOption === null && (
+          {quick.saved && newOption === null && (
             <button type="button" className={styles.addOption} onClick={() => setNewOption("")}>
               + Add option
             </button>
           )}
         </div>
+        )}
 
         {newOption !== null && (
           <form className={styles.optionForm} onSubmit={saveOption}>

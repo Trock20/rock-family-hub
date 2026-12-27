@@ -112,11 +112,16 @@
   border-bottom: 1px solid var(--line);
 }
 
-.row[data-flash] {
-  animation: flash 1.4s ease-out;
+/* Two identical animations, alternated, so a repeat add replays the highlight. */
+.row[data-flash="a"] {
+  animation: flashA 1.4s ease-out;
 }
 
-@keyframes flash {
+.row[data-flash="b"] {
+  animation: flashB 1.4s ease-out;
+}
+
+@keyframes flashA {
   0%,
   40% {
     background: rgba(15, 118, 110, 0.16);
@@ -124,6 +129,50 @@
   100% {
     background: transparent;
   }
+}
+
+@keyframes flashB {
+  0%,
+  40% {
+    background: rgba(15, 118, 110, 0.16);
+  }
+  100% {
+    background: transparent;
+  }
+}
+
+/* The row being dragged lifts above the others. */
+.row[data-dragging] {
+  position: relative;
+  z-index: 2;
+  border-radius: 12px;
+  border-bottom-color: transparent;
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgba(42, 36, 32, 0.18);
+}
+
+/* Drag handle on the right of each row. */
+.grip {
+  width: var(--touch);
+  height: var(--touch);
+  flex: none;
+  margin-right: -10px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ring);
+  display: grid;
+  place-items: center;
+  cursor: grab;
+  /* Let the finger drag the item instead of scrolling the list. */
+  touch-action: none;
+}
+
+.grip:active,
+.row[data-dragging] .grip {
+  color: var(--ink);
+  cursor: grabbing;
 }
 
 .tick {
@@ -302,11 +351,45 @@
   background: var(--surface);
 }
 
-.chip[data-remove] {
+/* Edit mode: drag the chip to move it; × removes it. */
+.chip[data-edit] {
+  padding: 0 4px 0 12px;
   border-style: dashed;
-  border-color: var(--danger);
-  color: var(--danger);
+  border-color: var(--ring);
   background: var(--surface);
+  color: var(--ink);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.chip[data-edit] > svg {
+  color: var(--ring);
+}
+
+.chip[data-dragging] {
+  position: relative;
+  z-index: 2;
+  cursor: grabbing;
+  box-shadow: 0 8px 20px rgba(42, 36, 32, 0.2);
+}
+
+.chipRemove {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--danger);
+  display: grid;
+  place-items: center;
+}
+
+.chipRemove:active {
+  background: var(--danger-soft);
 }
 
 .note {

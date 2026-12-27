@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { positionOnTop } from "./order";
 
 export type ShoppingItem = {
   id: string;
@@ -6,11 +7,13 @@ export type ShoppingItem = {
   done: boolean;
   done_at: string | null;
   source: "manual" | "quick" | "meal";
+  /** Manual order on the list, lowest first (migration 0009). */
+  position: number;
   created_at: string;
   updated_at: string;
 };
 
-export const SHOPPING_COLUMNS = "id,name,done,done_at,source,created_at,updated_at";
+export const SHOPPING_COLUMNS = "id,name,done,done_at,source,position,created_at,updated_at";
 
 /** A saved one-tap chip on the Shopping screen. */
 export type QuickOption = {
@@ -37,14 +40,16 @@ export async function fetchShoppingItems(supabase: SupabaseClient) {
   const { data, error } = await supabase
     .from("shopping_items")
     .select(SHOPPING_COLUMNS)
+    .order("position")
     .order("created_at", { ascending: false });
   if (error) throw error;
-  return (data ?? []) as ShoppingItem[];
+  return ((data ?? []) as ShoppingItem[]).map((i) => ({ ...i, position: Number(i.position) }));
 }
 
 /**
  * Put several items on the shopping list at once (e.g. a meal's ingredients).
  * Anything already to buy is left alone; anything in "Got it" goes back on.
+ * New ones go on top, in the order given.
  */
 export async function addItemsToShopping(
   supabase: SupabaseClient,
@@ -58,11 +63,11 @@ export async function addItemsToShopping(
   }
   if (wanted.size === 0) return { added: 0, alreadyOn: 0 };
 
-  const { data, error } = await supabase.from("shopping_items").select("id,name,done");
+  const { data, error } = await supabase.from("shopping_items").select("id,name,done,position");
   if (error) throw new Error(error.message);
   const existing = new Map((data ?? []).map((i) => [itemKey(i.name), i as Pick<ShoppingItem, "id" | "done">]));
 
-  const toInsert: { name: string; source: ShoppingItem["source"] }[] = [];
+  const toInsert: { name: string; source: ShoppingItem["source"]; position?: number }[] = [];
   const toRestore: string[] = [];
   let alreadyOn = 0;
   for (const [key, name] of wanted) {
@@ -73,6 +78,9 @@ export async function addItemsToShopping(
   }
 
   if (toInsert.length > 0) {
+    // On top, keeping their order: the first one highest.
+    const top = positionOnTop((data ?? []).map((i) => Number(i.position)));
+    toInsert.forEach((row, i) => (row.position = top - (toInsert.length - 1 - i)));
     const { error: insertError } = await supabase.from("shopping_items").insert(toInsert);
     if (insertError) throw new Error(insertError.message);
   }

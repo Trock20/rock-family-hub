@@ -44,6 +44,8 @@ Then `supabase/migrations/0007_event_end_date.sql`, which adds an end date for m
 
 Then `supabase/migrations/0008_special_dates.sql`, which adds birthdays, anniversaries and other special dates (Victorian public holidays are worked out by the app). Until it's run, the calendar still works without special dates.
 
+Then `supabase/migrations/0009_shopping_order.sql`, which adds drag-to-reorder for the shopping list and quick-add chips. The Shopping screen needs it: run it before deploying this version.
+
 ### 3. The household login
 
 1. Supabase → **Authentication → Users → Add user → Create new user**. Enter the household email and a password, and tick **Auto Confirm User**.
